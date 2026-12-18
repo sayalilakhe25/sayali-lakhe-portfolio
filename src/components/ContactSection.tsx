@@ -340,7 +340,7 @@ export function ContactSection() {
                 </div>
 
                 {error && (
-                  <p role="alert" className="text-xs font-medium text-rose-400">
+                  <p role="alert" className="text-xs font-medium text-[var(--text-error)]">
                     {error}
                   </p>
                 )}

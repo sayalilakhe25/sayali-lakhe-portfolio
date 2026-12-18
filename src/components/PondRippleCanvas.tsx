@@ -148,15 +148,15 @@ const FRAGMENT_SHADER_SOURCE = `
     float depthFade = smoothstep(1.22, 0.08, radialDist);
     darkBed = mix(darkDeepWater, darkBed, depthFade * (0.42 + 0.28 * siltSoftness));
 
-    // Light pond bed: tranquil pale river pebbles under clear spring water
-    vec3 lightSilt   = vec3(0.79, 0.87, 0.89);
-    vec3 lightStoneA = vec3(0.84, 0.91, 0.93);
-    vec3 lightStoneB = vec3(0.92, 0.96, 0.97);
+    // Light pond bed: sunlit river pebbles under clear spring water
+    vec3 lightSilt   = vec3(0.67, 0.81, 0.85);
+    vec3 lightStoneA = vec3(0.75, 0.87, 0.91);
+    vec3 lightStoneB = vec3(0.92, 0.97, 0.98);
     vec3 lightStone  = mix(lightStoneA, lightStoneB, stoneTone * 0.7 + mineralGrain * 0.3);
-    lightStone      *= (0.91 + 0.1 * stoneDome);
-    vec3 lightBed    = mix(lightSilt, lightStone, stoneMask * 0.75);
-    vec3 lightDeepWater = vec3(0.83, 0.90, 0.92);
-    lightBed = mix(lightDeepWater, lightBed, depthFade * (0.55 + 0.25 * siltSoftness));
+    lightStone      *= (0.78 + 0.24 * stoneDome);
+    vec3 lightBed    = mix(lightSilt, lightStone, stoneMask * 0.82);
+    vec3 lightDeepWater = vec3(0.77, 0.89, 0.93);
+    lightBed = mix(lightDeepWater, lightBed, depthFade * (0.68 + 0.24 * siltSoftness));
 
     return mix(darkBed, lightBed, theme);
   }
@@ -273,11 +273,11 @@ const FRAGMENT_SHADER_SOURCE = `
       curv += -env * k * s;
     }
 
-    // Calibrated 3D liquid surface normal (physical ~4-18 deg slopes)
-    vec3 N = normalize(vec3(-slope * 0.011, 1.0));
+    // Calibrated 3D liquid surface normal (stronger daylight wave relief)
+    vec3 N = normalize(vec3(-slope * mix(0.011, 0.020, uTheme), 1.0));
 
     // Snell refraction + subtle RGB chromatic dispersion onto submerged pond bed
-    vec2 refractShift = N.xy * 0.068;
+    vec2 refractShift = N.xy * mix(0.068, 0.105, uTheme);
     vec2 disp = N.xy * 0.0022;
     vec2 bedShift = vec2(0.0, -uScrollOffset * 0.28);
 
@@ -307,9 +307,10 @@ const FRAGMENT_SHADER_SOURCE = `
     float causticFade = smoothstep(1.25, 0.06, radialDist);
 
     vec3 darkCausticTint  = vec3(0.16, 0.56, 0.60);
-    vec3 lightCausticTint = vec3(0.08, 0.56, 0.58);
+    vec3 lightCausticTint = vec3(0.12, 0.74, 0.76);
     bedColor += mix(darkCausticTint, lightCausticTint, uTheme)
-              * causticPower * waveFocus * causticFade * mix(0.055, 0.048, uTheme);
+              * causticPower * waveFocus * causticFade * mix(0.055, 0.085, uTheme);
+    bedColor -= vec3(0.09, 0.03, 0.01) * (1.0 - causticPower) * causticFade * uTheme * 0.14;
 
     // Schlick Fresnel reflection of soft sky / tree canopy gradient
     float cosTheta = clamp(N.z, 0.0, 1.0);
@@ -335,6 +336,15 @@ const FRAGMENT_SHADER_SOURCE = `
 
     float slopeMag = clamp(length(N.xy) * 4.5, 0.0, 1.0);
 
+    // Directional daylight wave-slope shading so bright-mode ripples stand out clearly
+    float sunSlope = dot(N.xy, normalize(vec2(-0.45, 0.62)));
+    waterColor = mix(
+      waterColor,
+      vec3(0.06, 0.42, 0.54),
+      clamp(slopeMag * 0.42 + max(-sunSlope, 0.0) * 1.35, 0.0, 0.54) * uTheme
+    );
+    waterColor += vec3(0.96, 1.0, 1.0) * max(sunSlope, 0.0) * 0.58 * uTheme;
+
     vec3 darkGlintColor  = vec3(0.58, 0.95, 0.92);
     vec3 lightGlintColor = vec3(1.0, 1.0, 1.0);
     waterColor += mix(darkGlintColor, lightGlintColor, uTheme) * tightGlint * (0.08 + slopeMag * 0.85);
@@ -342,8 +352,9 @@ const FRAGMENT_SHADER_SOURCE = `
                 * softSheen * (0.02 + slopeMag * 0.22);
 
     // Subtle crest/trough optical shading
-    waterColor += vec3(0.10, 0.32, 0.36) * max(h, 0.0) * mix(0.06, 0.03, uTheme);
-    waterColor -= vec3(0.02, 0.04, 0.05) * max(-h, 0.0) * mix(0.08, 0.04, uTheme);
+    waterColor += vec3(0.10, 0.32, 0.36) * max(h, 0.0) * mix(0.06, 0.05, uTheme);
+    waterColor -= vec3(0.02, 0.04, 0.05) * max(-h, 0.0) * 0.08 * (1.0 - uTheme);
+    waterColor -= vec3(0.16, 0.08, 0.04) * max(-h, 0.0) * uTheme * 0.28;
 
     gl_FragColor = vec4(clamp(waterColor, 0.0, 1.0), 1.0);
   }
@@ -490,7 +501,8 @@ export function PondRippleCanvas({
         lastScrollRippleMs = now;
         const nx = 0.2 + Math.random() * 0.6;
         const ny = dy > 0 ? 0.82 : 0.18;
-        const amp = Math.min(0.45, 0.18 + Math.abs(dy) / 280);
+        const themeAmpBoost = themeTargetRef.current > 0.5 ? 1.35 : 1.0;
+        const amp = Math.min(0.45, 0.18 + Math.abs(dy) / 280) * themeAmpBoost;
 
         if (gl) {
           spawnRipple(nx, ny, amp, 0.095, 64.0, 0.42, 0.026);
@@ -516,9 +528,10 @@ export function PondRippleCanvas({
       const nx = e.clientX / Math.max(window.innerWidth, 1);
       const ny = e.clientY / Math.max(window.innerHeight, 1);
       const velScale = Math.min(1.5, Math.max(0.8, dist / 42));
+      const themeAmpBoost = themeTargetRef.current > 0.5 ? 1.35 : 1.0;
 
       if (gl) {
-        spawnRipple(nx, ny, 0.28 * velScale, 0.085, 72.0, 0.62, 0.022);
+        spawnRipple(nx, ny, 0.28 * velScale * themeAmpBoost, 0.085, 72.0, 0.62, 0.022);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, false);
       }
@@ -530,13 +543,14 @@ export function PondRippleCanvas({
 
       const nx = e.clientX / Math.max(window.innerWidth, 1);
       const ny = e.clientY / Math.max(window.innerHeight, 1);
+      const themeAmpBoost = themeTargetRef.current > 0.5 ? 1.35 : 1.0;
 
       if (gl) {
         // Primary calm pebble drop
-        spawnRipple(nx, ny, 0.95, 0.115, 58.0, 0.28, 0.032);
+        spawnRipple(nx, ny, 0.95 * themeAmpBoost, 0.115, 58.0, 0.28, 0.032);
         // Delayed secondary concentric capillary ring group
         const tid = window.setTimeout(() => {
-          spawnRipple(nx, ny, 0.42, 0.098, 84.0, 0.36, 0.02);
+          spawnRipple(nx, ny, 0.42 * themeAmpBoost, 0.098, 84.0, 0.36, 0.02);
         }, 360);
         timeouts.push(tid);
       } else {
@@ -698,9 +712,9 @@ export function PondRippleCanvas({
         Math.max(w, h) * 0.8
       );
       if (isLight) {
-        grad.addColorStop(0, '#f3f9fb');
-        grad.addColorStop(0.55, '#e6f2f5');
-        grad.addColorStop(1, '#d8e8ed');
+        grad.addColorStop(0, '#e8f4f7');
+        grad.addColorStop(0.55, '#d5e9ef');
+        grad.addColorStop(1, '#c2dfe7');
       } else {
         grad.addColorStop(0, '#0d2630');
         grad.addColorStop(0.5, '#07151d');
@@ -725,9 +739,9 @@ export function PondRippleCanvas({
           ctx.beginPath();
           ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
           ctx.strokeStyle = isLight
-            ? `rgba(13, 148, 136, ${currentAlpha})`
+            ? `rgba(15, 118, 110, ${Math.min(0.65, currentAlpha * 2.1)})`
             : `rgba(79, 209, 197, ${currentAlpha})`;
-          ctx.lineWidth = r.lineWidth;
+          ctx.lineWidth = isLight ? r.lineWidth + 0.4 : r.lineWidth;
           ctx.stroke();
         }
       }

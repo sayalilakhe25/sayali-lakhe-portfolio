@@ -137,8 +137,8 @@ export function RippleCursor({ enabled }: RippleCursorProps) {
         ).toFixed(2)}px, 0) scale(${currentScale.toFixed(3)})`;
         ringEl.style.opacity = currentOpacity < 0.01 ? '0' : currentOpacity.toFixed(3);
         ringEl.style.borderColor = isHovered
-          ? 'color-mix(in srgb, var(--accent-water) 78%, transparent)'
-          : 'color-mix(in srgb, var(--accent-water) 46%, transparent)';
+          ? 'color-mix(in srgb, var(--accent-water) 90%, transparent)'
+          : 'color-mix(in srgb, var(--accent-water) 62%, transparent)';
         ringEl.style.backgroundColor = isHovered
           ? 'color-mix(in srgb, var(--accent-water) 10%, transparent)'
           : 'transparent';
