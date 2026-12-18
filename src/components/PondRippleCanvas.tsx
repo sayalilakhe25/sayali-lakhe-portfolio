@@ -229,7 +229,7 @@ export function PondRippleCanvas({
         radius: isClick ? 6 : 4,
         maxRadius: isClick ? 210 : 92,
         alpha: isClick ? 0.34 : 0.14,
-        speed: isClick ? 0.85 : 0.55,
+        speed: isClick ? 0.52 : 0.34,
         lineWidth: isClick ? 1.6 : 1.0,
       });
       if (isClick) {
@@ -239,7 +239,7 @@ export function PondRippleCanvas({
           radius: 1,
           maxRadius: 140,
           alpha: 0.22,
-          speed: 0.65,
+          speed: 0.4,
           lineWidth: 1.1,
         });
       }
@@ -288,7 +288,7 @@ export function PondRippleCanvas({
         // Subtle rebound harmonic droplet for layered concentric wave realism
         const tid = window.setTimeout(() => {
           addDroplet(nx, ny, 2.3, -0.42);
-        }, 260);
+        }, 360);
         timeouts.push(tid);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, true);
@@ -360,7 +360,7 @@ export function PondRippleCanvas({
             addDroplet(0.68, 0.42, 3.6, 0.65);
             const openTid = window.setTimeout(() => {
               addDroplet(0.68, 0.42, 2.2, -0.3);
-            }, 280);
+            }, 380);
             timeouts.push(openTid);
           }
 
@@ -368,11 +368,11 @@ export function PondRippleCanvas({
           let lastFrameTime = startTime;
           let accumulator = 0;
           let lastAmbientTime = startTime;
-          const FIXED_STEP_MS = 1000 / 50;
+          const FIXED_STEP_MS = 1000 / 40;
 
           const stepSimulation = () => {
-            const c2 = 0.095;
-            const damping = 0.991;
+            const c2 = 0.055;
+            const damping = 0.9935;
             const w = simW;
             const h = simH;
 
@@ -443,11 +443,11 @@ export function PondRippleCanvas({
                 }
               } else {
                 // Subtle ambient pond drop when user is idle
-                if (now - lastInteractTime > 7500 && now - lastAmbientTime > 7500) {
+                if (now - lastInteractTime > 10500 && now - lastAmbientTime > 10500) {
                   lastAmbientTime = now;
                   const rx = 0.22 + Math.random() * 0.62;
                   const ry = 0.2 + Math.random() * 0.58;
-                  addDroplet(rx, ry, 2.8, 0.36);
+                  addDroplet(rx, ry, 2.8, 0.32);
                 }
 
                 accumulator += deltaMs;
@@ -476,7 +476,7 @@ export function PondRippleCanvas({
               );
 
               gl.uniform2f(uResolution, canvas.width, canvas.height);
-              gl.uniform1f(uTime, isStatic ? 0 : (now - startTime) * 0.00038);
+              gl.uniform1f(uTime, isStatic ? 0 : (now - startTime) * 0.00022);
               gl.uniform1f(uTheme, currentThemeVal);
               gl.drawArrays(gl.TRIANGLES, 0, 6);
             }
