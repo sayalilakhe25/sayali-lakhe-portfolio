@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { NAV_LINKS } from './data/portfolio';
+import { fastScrollToHash } from './utils/fastScroll';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { useTheme } from './hooks/useTheme';
@@ -29,6 +30,32 @@ export function App() {
     []
   );
   const activeSection = useScrollSpy(sectionIds);
+
+  useEffect(() => {
+    const handleAnchorClick = (e: MouseEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+      if (!(e.target instanceof Element)) return;
+      const anchor = e.target.closest('a[href^="#"]');
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+
+      const href = anchor.getAttribute('href');
+      if (href && fastScrollToHash(href)) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('click', handleAnchorClick);
+    return () => document.removeEventListener('click', handleAnchorClick);
+  }, []);
 
   return (
     <div className="relative min-h-screen">
