@@ -133,10 +133,10 @@
   }
   75% {
     opacity: 0.9;
-    transform: translateY(11px) scale(0.95);
+    transform: translateY(14px) scale(0.95);
   }
   100% {
-    transform: translateY(13px) scale(0.75);
+    transform: translateY(16px) scale(0.75);
     opacity: 0;
   }
 }
