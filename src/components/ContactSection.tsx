@@ -2,9 +2,11 @@ import { FormEvent, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
+  CheckCircle2,
   Copy,
   Github,
   Linkedin,
+  Loader2,
   Mail,
   Phone,
   Send,
@@ -22,7 +24,9 @@ export function ContactSection() {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [sentSuccess, setSentSuccess] = useState(false);
+  const [fallbackNotice, setFallbackNotice] = useState(false);
 
   const copyValue = async (text: string, field: 'email' | 'phone' | 'draft') => {
     try {
@@ -35,7 +39,7 @@ export function ContactSection() {
   };
 
   const buildMailtoHref = () => {
-    const mailSubject = subject.trim() || `Portfolio Inquiry from ${name.trim() || 'Visitor'}`;
+    const mailSubject = subject.trim() || `Portfolio message from ${name.trim() || 'Visitor'}`;
     const body = [
       `Name: ${name.trim()}`,
       `Email: ${senderEmail.trim()}`,
@@ -47,10 +51,24 @@ export function ContactSection() {
     )}&body=${encodeURIComponent(body)}`;
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const buildGmailHref = () => {
+    const mailSubject = subject.trim() || `Portfolio message from ${name.trim() || 'Visitor'}`;
+    const body = [
+      `Name: ${name.trim()}`,
+      `Email: ${senderEmail.trim()}`,
+      '',
+      message.trim(),
+    ].join('\n');
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      PROFILE.email
+    )}&su=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
-    setSubmittedNotice(false);
+    setSentSuccess(false);
+    setFallbackNotice(false);
 
     if (!name.trim() || !senderEmail.trim() || !message.trim()) {
       setError('Please fill in your name, email address, and message.');
@@ -63,10 +81,47 @@ export function ContactSection() {
       return;
     }
 
-    const href = buildMailtoHref();
-    setSubmittedNotice(true);
-    window.location.href = href;
+    setIsSending(true);
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: senderEmail.trim(),
+          _replyto: senderEmail.trim(),
+          _subject: subject.trim() || `Portfolio message from ${name.trim()}`,
+          message: message.trim(),
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+
+      const data = (await res.json().catch(() => null)) as
+        | { success?: string | boolean }
+        | null;
+
+      if (res.ok && data?.success !== 'false' && data?.success !== false) {
+        setSentSuccess(true);
+        setName('');
+        setSenderEmail('');
+        setSubject('');
+        setMessage('');
+      } else {
+        setFallbackNotice(true);
+      }
+    } catch {
+      setFallbackNotice(true);
+    } finally {
+      setIsSending(false);
+    }
   };
+
+  const inputClass =
+    'w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all focus:border-[var(--accent-water)] focus:shadow-[0_0_0_3px_rgba(79,209,197,0.14)] focus:outline-none';
 
   return (
     <section
@@ -83,235 +138,288 @@ export function ContactSection() {
           />
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-stretch">
           {/* Direct Channels */}
-          <Reveal className="lg:col-span-5 space-y-4">
-            <div className="pond-panel rounded-2xl p-6">
-              <p className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                Direct Email
-              </p>
-              <div className="mt-2 flex items-center justify-between gap-3">
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="inline-flex items-center gap-2.5 font-display text-base sm:text-lg font-semibold text-[var(--text-primary)] hover:text-[var(--accent-water)] transition-colors break-all"
-                >
-                  <Mail className="h-4.5 w-4.5 shrink-0 text-[var(--accent-water)]" />
-                  {PROFILE.email}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => copyValue(PROFILE.email, 'email')}
-                  aria-label="Copy email address"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--accent-water)] transition-colors"
-                >
-                  {copiedField === 'email' ? (
-                    <Check className="h-3.5 w-3.5 text-[var(--accent-water)]" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
+          <Reveal className="lg:col-span-5 flex flex-col justify-between gap-4">
+            <div className="pond-panel group flex-1 flex items-center justify-between gap-3 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--bg-surface-hover)]">
+              <div className="min-w-0 flex items-center gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--accent-water)] transition-all duration-200 group-hover:border-[var(--accent-water)] group-hover:shadow-[0_0_16px_-4px_rgba(79,209,197,0.45)]">
+                  <Mail className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--accent-water)]/85">
+                    Direct Email
+                  </p>
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="mt-0.5 block font-display text-base font-semibold text-[var(--text-primary)] hover:text-[var(--accent-water)] transition-colors break-all"
+                  >
+                    {PROFILE.email}
+                  </a>
+                  {copiedField === 'email' && (
+                    <p className="mt-1 font-mono-tech text-[11px] text-[var(--accent-water)]">
+                      Copied to clipboard
+                    </p>
                   )}
-                </button>
+                </div>
               </div>
-              {copiedField === 'email' && (
-                <p className="mt-1.5 font-mono-tech text-[11px] text-[var(--accent-water)]">
-                  Email copied to clipboard
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={() => copyValue(PROFILE.email, 'email')}
+                aria-label="Copy email address"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--accent-water)] transition-colors"
+              >
+                {copiedField === 'email' ? (
+                  <Check className="h-4 w-4 text-[var(--accent-water)]" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+              </button>
             </div>
 
-            <div className="pond-panel rounded-2xl p-6">
-              <p className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                Phone
-              </p>
-              <div className="mt-2 flex items-center justify-between gap-3">
-                <a
-                  href={PROFILE.phoneHref}
-                  className="inline-flex items-center gap-2.5 font-display text-base sm:text-lg font-semibold text-[var(--text-primary)] hover:text-[var(--accent-water)] transition-colors"
-                >
-                  <Phone className="h-4.5 w-4.5 shrink-0 text-[var(--accent-water)]" />
-                  {PROFILE.phone}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => copyValue(PROFILE.phone, 'phone')}
-                  aria-label="Copy phone number"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--accent-water)] transition-colors"
-                >
-                  {copiedField === 'phone' ? (
-                    <Check className="h-3.5 w-3.5 text-[var(--accent-water)]" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
+            <div className="pond-panel group flex-1 flex items-center justify-between gap-3 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--bg-surface-hover)]">
+              <div className="min-w-0 flex items-center gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--accent-water)] transition-all duration-200 group-hover:border-[var(--accent-water)] group-hover:shadow-[0_0_16px_-4px_rgba(79,209,197,0.45)]">
+                  <Phone className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--accent-water)]/85">
+                    Phone
+                  </p>
+                  <a
+                    href={PROFILE.phoneHref}
+                    className="mt-0.5 block font-display text-base font-semibold text-[var(--text-primary)] hover:text-[var(--accent-water)] transition-colors"
+                  >
+                    {PROFILE.phone}
+                  </a>
+                  {copiedField === 'phone' && (
+                    <p className="mt-1 font-mono-tech text-[11px] text-[var(--accent-water)]">
+                      Copied to clipboard
+                    </p>
                   )}
-                </button>
+                </div>
               </div>
-              {copiedField === 'phone' && (
-                <p className="mt-1.5 font-mono-tech text-[11px] text-[var(--accent-water)]">
-                  Phone number copied to clipboard
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={() => copyValue(PROFILE.phone, 'phone')}
+                aria-label="Copy phone number"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--accent-water)] transition-colors"
+              >
+                {copiedField === 'phone' ? (
+                  <Check className="h-4 w-4 text-[var(--accent-water)]" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+              </button>
             </div>
 
             <a
               href={PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="pond-panel group flex items-center justify-between rounded-2xl p-6 transition-transform duration-200 hover:-translate-y-0.5"
+              className="pond-panel group flex-1 flex items-center justify-between gap-3 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--bg-surface-hover)]"
             >
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--accent-water)]">
-                  <Linkedin className="h-4.5 w-4.5" />
+              <div className="min-w-0 flex items-center gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--accent-water)] transition-all duration-200 group-hover:border-[var(--accent-water)] group-hover:shadow-[0_0_16px_-4px_rgba(79,209,197,0.45)]">
+                  <Linkedin className="h-5 w-5" />
                 </span>
-                <div>
-                  <p className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                <div className="min-w-0">
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--accent-water)]/85">
                     Professional Network
                   </p>
-                  <p className="font-display text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-water)] transition-colors">
+                  <p className="mt-0.5 font-display text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-water)] transition-colors">
                     LinkedIn · Sayali Lakhe
                   </p>
                 </div>
               </div>
-              <ArrowUpRight className="h-4.5 w-4.5 text-[var(--text-muted)] group-hover:text-[var(--accent-water)] transition-colors" />
+              <ArrowUpRight className="h-4.5 w-4.5 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-water)] transition-colors" />
             </a>
 
             <a
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="pond-panel group flex items-center justify-between rounded-2xl p-6 transition-transform duration-200 hover:-translate-y-0.5"
+              className="pond-panel group flex-1 flex items-center justify-between gap-3 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--bg-surface-hover)]"
             >
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--accent-water)]">
-                  <Github className="h-4.5 w-4.5" />
+              <div className="min-w-0 flex items-center gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--accent-water)] transition-all duration-200 group-hover:border-[var(--accent-water)] group-hover:shadow-[0_0_16px_-4px_rgba(79,209,197,0.45)]">
+                  <Github className="h-5 w-5" />
                 </span>
-                <div>
-                  <p className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                <div className="min-w-0">
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--accent-water)]/85">
                     Code &amp; Repositories
                   </p>
-                  <p className="font-display text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-water)] transition-colors">
+                  <p className="mt-0.5 font-display text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-water)] transition-colors">
                     GitHub · sayalilakhe25
                   </p>
                 </div>
               </div>
-              <ArrowUpRight className="h-4.5 w-4.5 text-[var(--text-muted)] group-hover:text-[var(--accent-water)] transition-colors" />
+              <ArrowUpRight className="h-4.5 w-4.5 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-water)] transition-colors" />
             </a>
           </Reveal>
 
           {/* Interactive Contact Form */}
-          <Reveal className="lg:col-span-7 pond-panel rounded-2xl p-6 sm:p-8" delayMs={80}>
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Reveal className="lg:col-span-7 flex" delayMs={80}>
+            <div className="pond-panel relative overflow-hidden w-full h-full rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[var(--accent-water)]/60 to-transparent"
+              />
+
+              <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)] mb-1.5"
+                    >
+                      Your Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your name"
+                      required
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)] mb-1.5"
+                    >
+                      Your Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      value={senderEmail}
+                      onChange={(e) => setSenderEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      required
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <label
-                    htmlFor="contact-name"
+                    htmlFor="contact-subject"
                     className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)] mb-1.5"
                   >
-                    Your Name
+                    Subject
                   </label>
                   <input
-                    id="contact-name"
+                    id="contact-subject"
                     type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    required
-                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-water)] focus:outline-none"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="Internship opportunity / Project collaboration"
+                    className={inputClass}
                   />
                 </div>
-                <div>
+
+                <div className="flex-1 flex flex-col">
                   <label
-                    htmlFor="contact-email"
+                    htmlFor="contact-message"
                     className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)] mb-1.5"
                   >
-                    Your Email
+                    Message
                   </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    value={senderEmail}
-                    onChange={(e) => setSenderEmail(e.target.value)}
-                    placeholder="you@example.com"
+                  <textarea
+                    id="contact-message"
+                    rows={5}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Write your message here..."
                     required
-                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-water)] focus:outline-none"
+                    className={`${inputClass} flex-1 min-h-[140px] resize-none`}
                   />
                 </div>
-              </div>
 
-              <div>
-                <label
-                  htmlFor="contact-subject"
-                  className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)] mb-1.5"
-                >
-                  Subject
-                </label>
-                <input
-                  id="contact-subject"
-                  type="text"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Internship opportunity / Project collaboration"
-                  className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-water)] focus:outline-none"
-                />
-              </div>
+                {error && (
+                  <p role="alert" className="text-xs font-medium text-rose-400">
+                    {error}
+                  </p>
+                )}
 
-              <div>
-                <label
-                  htmlFor="contact-message"
-                  className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)] mb-1.5"
-                >
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Write your message here..."
-                  required
-                  className="w-full resize-none rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-water)] focus:outline-none"
-                />
-              </div>
+                {sentSuccess && (
+                  <div
+                    role="status"
+                    className="flex items-center gap-2.5 rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] px-4 py-3 text-xs text-[var(--accent-water)]"
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>
+                      Message sent to {PROFILE.email}. Thank you for reaching out!
+                    </span>
+                  </div>
+                )}
 
-              {error && (
-                <p role="alert" className="text-xs font-medium text-rose-400">
-                  {error}
-                </p>
-              )}
+                {fallbackNotice && (
+                  <div
+                    role="status"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] px-4 py-3 text-xs text-[var(--accent-water)]"
+                  >
+                    <span>
+                      Direct send was blocked by your network. Send directly via Gmail or your mail app:
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={buildGmailHref()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] px-2.5 py-1 font-mono-tech text-[10px] uppercase hover:bg-[var(--bg-surface-hover)]"
+                      >
+                        Open in Gmail
+                      </a>
+                      <a
+                        href={buildMailtoHref()}
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] px-2.5 py-1 font-mono-tech text-[10px] uppercase hover:bg-[var(--bg-surface-hover)]"
+                      >
+                        Mail App
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyValue(
+                            `To: ${PROFILE.email}\nSubject: ${subject || 'Portfolio message'}\nFrom: ${name} (${senderEmail})\n\n${message}`,
+                            'draft'
+                          )
+                        }
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] px-2.5 py-1 font-mono-tech text-[10px] uppercase hover:bg-[var(--bg-surface-hover)]"
+                      >
+                        {copiedField === 'draft' ? 'Copied' : 'Copy Message'}
+                      </button>
+                    </div>
+                  </div>
+                )}
 
-              {submittedNotice && (
-                <div
-                  role="status"
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] px-4 py-2.5 text-xs text-[var(--accent-water)]"
-                >
-                  <span>
-                    Email draft opened for {PROFILE.email}. If your mail client did not launch, copy the message below.
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-hairline)]">
+                  <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
+                    Sends directly to {PROFILE.email}
                   </span>
                   <button
-                    type="button"
-                    onClick={() =>
-                      copyValue(
-                        `To: ${PROFILE.email}\nSubject: ${subject || 'Portfolio Inquiry'}\nFrom: ${name} (${senderEmail})\n\n${message}`,
-                        'draft'
-                      )
-                    }
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] px-2.5 py-1 font-mono-tech text-[10px] uppercase"
+                    type="submit"
+                    disabled={isSending}
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--cta-bg)] px-6 py-2.5 font-mono-tech text-xs font-medium uppercase tracking-[0.12em] text-[var(--cta-text)] transition-transform duration-200 hover:-translate-y-0.5 disabled:opacity-60 disabled:pointer-events-none"
                   >
-                    {copiedField === 'draft' ? 'Copied' : 'Copy Draft'}
+                    {isSending ? (
+                      <>
+                        Sending...
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      </>
+                    ) : (
+                      <>
+                        Send Message
+                        <Send className="h-3.5 w-3.5" />
+                      </>
+                    )}
                   </button>
                 </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                  Opens your default mail app directly.
-                </span>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--cta-bg)] px-6 py-2.5 font-mono-tech text-xs font-medium uppercase tracking-[0.12em] text-[var(--cta-text)] transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  Send Message
-                  <Send className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </Reveal>
         </div>
       </div>
