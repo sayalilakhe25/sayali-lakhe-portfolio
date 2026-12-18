@@ -234,7 +234,7 @@ export function HeroSection({
                         Certifications
                       </h2>
                       <p className="font-mono-tech text-xs text-[var(--text-muted)]">
-                        04 Certificates
+                        06 Credentials
                       </p>
                     </div>
                   </div>
@@ -250,7 +250,7 @@ export function HeroSection({
 
                 {/* Minimal Interactive Certification Badges */}
                 <div className="mt-5 grid grid-cols-1 gap-3">
-                  {CERTIFICATIONS.map((cert) => (
+                  {CERTIFICATIONS.slice(0, 4).map((cert) => (
                     <button
                       key={cert.id}
                       type="button"

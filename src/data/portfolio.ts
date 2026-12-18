@@ -14,7 +14,7 @@ export interface CertificationItem {
   title: string;
   issuer: string;
   category: string;
-  issuerBadge: 'ibm' | 'aws' | 'coursera';
+  issuerBadge: 'ibm' | 'aws' | 'coursera' | 'cisco' | 'award';
   description: string;
 }
 
@@ -159,6 +159,24 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuerBadge: 'coursera',
     description:
       'Covers generative AI tools, writing better prompts, and creating content with AI.',
+  },
+  {
+    id: 'cisco-ai-credential',
+    title: 'Cisco Virtual Internship — AI',
+    issuer: 'Cisco',
+    category: 'Virtual Internship',
+    issuerBadge: 'cisco',
+    description:
+      'Completed Cisco’s virtual internship covering AI fundamentals, practical tools, and guided hands-on problem-solving modules.',
+  },
+  {
+    id: 'hackathon-eureka-recognition',
+    title: 'Breakpoint 2026 & Eureka! IIT Bombay',
+    issuer: 'Competition Award',
+    category: 'Recognition',
+    issuerBadge: 'award',
+    description:
+      'Finished 2nd Runner-Up out of 1,500+ participants at Breakpoint Hackathon 2026 and made the Top 10 college-level selection for Eureka! at IIT Bombay.',
   },
 ];
 

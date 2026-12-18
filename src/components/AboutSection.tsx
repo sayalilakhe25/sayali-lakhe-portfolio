@@ -33,7 +33,7 @@ const HIGHLIGHTS = [
 const QUICK_STATS = [
   { value: '07', label: 'Hackathons' },
   { value: '06', label: 'Projects' },
-  { value: '04', label: 'Certificates' },
+  { value: '06', label: 'Credentials' },
 ];
 
 export function AboutSection() {

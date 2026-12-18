@@ -43,6 +43,19 @@ export function IssuerEmblem({ badge, size = 'sm' }: IssuerEmblemProps) {
     );
   }
 
+  if (badge === 'cisco') {
+    return (
+      <div
+        className={`${
+          size === 'sm' ? 'h-8 w-8 rounded-lg text-[8px]' : 'h-10 w-10 rounded-xl text-[9px]'
+        } shrink-0 flex items-center justify-center border border-[var(--border-hairline)] bg-[var(--pill-bg)] font-mono-tech font-semibold tracking-wider text-[var(--accent-cyan)]`}
+        aria-hidden="true"
+      >
+        CISCO
+      </div>
+    );
+  }
+
   return (
     <div
       className={`${boxClass} shrink-0 flex items-center justify-center border border-[var(--border-hairline)] bg-[var(--pill-bg)] text-[var(--accent-water)]`}
