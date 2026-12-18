@@ -41,11 +41,10 @@ export interface SkillGroup {
 
 export const PROFILE = {
   name: 'Sayali Lakhe',
-  initials: 'SL',
   title: 'Computer Engineering Student | AI Developer',
   shortTitle: 'Computer Engineering & AI Developer',
   intro:
-    'Computer Engineering undergraduate building responsive web experiences, clean Java software, and applied AI workflows—combining disciplined engineering with thoughtful UI/UX.',
+    'Building responsive web apps, clean Java software, and practical AI workflows.',
   aboutLead:
     'I am a Bachelor of Engineering student in Computer Engineering at Savitribai Phule Pune University (2024–2028), focused on building reliable software, user-centered interfaces, and practical AI-assisted systems.',
   aboutDetails:
@@ -54,13 +53,15 @@ export const PROFILE = {
   phone: '+91 9637407511',
   phoneHref: 'tel:+919637407511',
   linkedin: 'https://www.linkedin.com/in/sayali-lakhe',
+  github: 'https://github.com/sayalilakhe25',
   location: 'Pune, India · SPPU',
 };
 
 export const HERO_METRICS = [
-  { label: 'Full-Stack & AI', detail: 'Live Client Web, Cisco AI & Core Java' },
-  { label: '7 Hackathons', detail: '2nd Runner-Up · Breakpoint 2026 (1,500+)' },
-  { label: 'Eureka! IIT Bombay', detail: 'Top 10 College-Level Selection' },
+  { label: 'Full-Stack & AI', detail: 'Web, Java & Applied AI' },
+  { label: '7 Hackathons', detail: "2nd Runner-Up · Breakpoint '26" },
+  { label: 'Eureka! IIT Bombay', detail: 'Top 10 Selection' },
+  { label: '9.05 CGPA', detail: 'B.E. Computer Engg · SPPU' },
 ];
 
 export const EXPERIENCES: ExperienceItem[] = [
