@@ -6,9 +6,9 @@ import { SectionHeader } from './SectionHeader';
 const HIGHLIGHTS = [
   {
     icon: GraduationCap,
-    label: 'Academic Standing',
-    value: '9.05 / 10.00 CGPA',
-    detail: 'B.E. Computer Engineering · SPPU (2024–2028)',
+    label: 'Academic Background',
+    value: 'B.E. Computer Engineering',
+    detail: 'Savitribai Phule Pune University (2024–2028)',
   },
   {
     icon: Trophy,

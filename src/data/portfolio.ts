@@ -47,7 +47,7 @@ export const PROFILE = {
   intro:
     'Computer Engineering undergraduate building responsive web experiences, clean Java software, and applied AI workflows—combining disciplined engineering with thoughtful UI/UX.',
   aboutLead:
-    'I am a Bachelor of Engineering student in Computer Engineering at Savitribai Phule Pune University (2024–2028) maintaining a 9.05 CGPA, focused on building reliable software, user-centered interfaces, and practical AI-assisted systems.',
+    'I am a Bachelor of Engineering student in Computer Engineering at Savitribai Phule Pune University (2024–2028), focused on building reliable software, user-centered interfaces, and practical AI-assisted systems.',
   aboutDetails:
     'Across client web launches, Core Java and full-stack product development at the DYPCOEI Incubation Centre, freelance application builds, and 7 hackathons—including placing 2nd Runner-Up out of 1,500+ participants at Breakpoint Hackathon 2026 and reaching Top 10 college-level selection for Eureka! – IIT Bombay—I focus on turning complex problem statements into clean, shipping solutions.',
   email: 'sayalilakhe.work@gmail.com',
@@ -58,7 +58,7 @@ export const PROFILE = {
 };
 
 export const HERO_METRICS = [
-  { label: '9.05 / 10.00 CGPA', detail: 'B.E. Computer Engineering · SPPU' },
+  { label: 'Full-Stack & AI', detail: 'Live Client Web, Cisco AI & Core Java' },
   { label: '7 Hackathons', detail: '2nd Runner-Up · Breakpoint 2026 (1,500+)' },
   { label: 'Eureka! IIT Bombay', detail: 'Top 10 College-Level Selection' },
 ];

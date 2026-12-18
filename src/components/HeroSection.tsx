@@ -47,7 +47,7 @@ export function HeroSection({
               <div className="inline-flex items-center gap-2 rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-3 py-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-water)]" />
                 <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">
-                  SPPU &apos;28 · CGPA 9.05
+                  Open to AI &amp; Dev Roles
                 </span>
               </div>
             </div>
