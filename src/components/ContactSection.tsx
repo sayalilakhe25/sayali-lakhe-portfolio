@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Github,
   Linkedin,
   Mail,
   Phone,
@@ -165,6 +166,28 @@ export function ContactSection() {
                   </p>
                   <p className="font-display text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-water)] transition-colors">
                     LinkedIn · Sayali Lakhe
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="h-4.5 w-4.5 text-[var(--text-muted)] group-hover:text-[var(--accent-water)] transition-colors" />
+            </a>
+
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pond-panel group flex items-center justify-between rounded-2xl p-6 transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--accent-water)]">
+                  <Github className="h-4.5 w-4.5" />
+                </span>
+                <div>
+                  <p className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    Code &amp; Repositories
+                  </p>
+                  <p className="font-display text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-water)] transition-colors">
+                    GitHub · sayalilakhe25
                   </p>
                 </div>
               </div>
