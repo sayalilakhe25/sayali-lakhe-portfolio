@@ -38,6 +38,8 @@ const FRAGMENT_SHADER_SOURCE = `
   uniform vec2 uResolution;
   uniform float uTime;
   uniform float uTheme; // 0.0 = dark pond, 1.0 = light morning pond
+  uniform float uScrollOffset; // smoothed normalized scroll distance
+  uniform float uScrollVel; // smoothed signed scroll velocity
   uniform vec4 uRipplesA[24]; // (normX, normY, birthTimeSec, amplitude)
   uniform vec4 uRipplesB[24]; // (speed, waveNumberK, decayRate, packetWidth)
 
@@ -182,6 +184,36 @@ const FRAGMENT_SHADER_SOURCE = `
     slope  += (d1 * dw1 * 0.011 + d2 * dw2 * 0.008 + d3 * dw3 * 0.005);
   }
 
+  // Flowing directional water swells driven by page scroll velocity
+  void addScrollCurrent(
+    vec2 p,
+    float t,
+    float scrollOffset,
+    float scrollVel,
+    inout vec2 slope,
+    inout float height,
+    inout float curv
+  ) {
+    float flowAmp = clamp(abs(scrollVel), 0.0, 1.4);
+    if (flowAmp <= 0.001) return;
+
+    float dirSign = scrollVel >= 0.0 ? 1.0 : -1.0;
+    float phA = p.y * 15.0 + p.x * 3.5 - scrollOffset * 9.0 - t * 1.6 * dirSign;
+    float wA = sin(phA);
+    float cA = cos(phA);
+
+    float phB = p.y * 23.0 - p.x * 5.0 - scrollOffset * 12.0 + t * 1.1 * dirSign;
+    float wB = sin(phB);
+    float cB = cos(phB);
+
+    float aA = 0.24 * flowAmp;
+    float aB = 0.14 * flowAmp;
+
+    height += wA * aA + wB * aB;
+    slope  += vec2(3.5, 15.0) * (cA * aA) + vec2(-5.0, 23.0) * (cB * aB);
+    curv   += (-wA * aA * 22.0) + (-wB * aB * 30.0);
+  }
+
   void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 p = vec2(vUv.x * aspect, vUv.y);
@@ -192,6 +224,8 @@ const FRAGMENT_SHADER_SOURCE = `
 
     // Subtle organic surface motion even when completely idle
     addCapillaryBreeze(p, uTime, slope, h);
+    // Flowing water current while scrolling
+    addScrollCurrent(p, uTime, uScrollOffset, uScrollVel, slope, h, curv);
 
     // Exact 32-bit float analytical circular wave-packet evaluation
     for (int i = 0; i < 24; i++) {
@@ -245,22 +279,28 @@ const FRAGMENT_SHADER_SOURCE = `
     // Snell refraction + subtle RGB chromatic dispersion onto submerged pond bed
     vec2 refractShift = N.xy * 0.068;
     vec2 disp = N.xy * 0.0022;
+    vec2 bedShift = vec2(0.0, -uScrollOffset * 0.28);
 
-    vec2 bedUvR = p + refractShift + disp;
-    vec2 bedUvG = p + refractShift;
-    vec2 bedUvB = p + refractShift - disp;
+    vec2 screenUvR = p + refractShift + disp;
+    vec2 screenUvG = p + refractShift;
+    vec2 screenUvB = p + refractShift - disp;
+
+    vec2 bedUvR = screenUvR + bedShift;
+    vec2 bedUvG = screenUvG + bedShift;
+    vec2 bedUvB = screenUvB + bedShift;
 
     vec2 centerScreen = vec2(0.5 * aspect, 0.45);
-    float radialDist = length(bedUvG - centerScreen);
+    float radialDist = length(screenUvG - centerScreen);
 
     vec3 bedColor;
-    bedColor.r = submergedPondBed(bedUvR, length(bedUvR - centerScreen), uTime, uTheme).r;
+    bedColor.r = submergedPondBed(bedUvR, length(screenUvR - centerScreen), uTime, uTheme).r;
     bedColor.g = submergedPondBed(bedUvG, radialDist, uTime, uTheme).g;
-    bedColor.b = submergedPondBed(bedUvB, length(bedUvB - centerScreen), uTime, uTheme).b;
+    bedColor.b = submergedPondBed(bedUvB, length(screenUvB - centerScreen), uTime, uTheme).b;
 
-    // 2-layer slowly drifting underwater Voronoi caustics modulated by wave curvature
-    vec2 cUv1 = bedUvG * 3.8 + vec2(uTime * 0.022, -uTime * 0.016);
-    vec2 cUv2 = bedUvG * 6.2 + vec2(-uTime * 0.017, uTime * 0.020);
+    // 2-layer slowly drifting underwater Voronoi caustics modulated by wave curvature & scroll parallax
+    vec2 causticParallax = vec2(0.0, -uScrollOffset * 0.08);
+    vec2 cUv1 = (bedUvG + causticParallax) * 3.8 + vec2(uTime * 0.022, -uTime * 0.016);
+    vec2 cUv2 = (bedUvG + causticParallax) * 6.2 + vec2(-uTime * 0.017, uTime * 0.020);
     float causticNet = voronoiCaustics(cUv1, uTime) * 0.62 + voronoiCaustics(cUv2, -uTime * 0.8) * 0.38;
     float causticPower = pow(clamp(causticNet, 0.0, 1.0), 1.85);
     float waveFocus = clamp(1.0 + curv * 0.022, 0.65, 2.2);
@@ -426,6 +466,40 @@ export function PondRippleCanvas({
     let lastInteractTime = performance.now();
     const timeouts: number[] = [];
 
+    let lastScrollY = window.scrollY;
+    let lastScrollRippleMs = 0;
+    let targetScrollOffset = window.scrollY / Math.max(window.innerHeight, 1);
+    let currentScrollOffset = targetScrollOffset;
+    let targetScrollVel = 0;
+    let currentScrollVel = 0;
+
+    const onScroll = () => {
+      const now = performance.now();
+      const scrollY = window.scrollY;
+      const dy = scrollY - lastScrollY;
+      lastScrollY = scrollY;
+
+      targetScrollOffset = scrollY / Math.max(window.innerHeight, 1);
+      if (staticModeRef.current) return;
+
+      lastInteractTime = now;
+      const velStep = Math.max(-1.4, Math.min(1.4, dy / 90));
+      targetScrollVel = Math.max(-1.4, Math.min(1.4, targetScrollVel * 0.45 + velStep));
+
+      if (Math.abs(dy) > 14 && now - lastScrollRippleMs > 120) {
+        lastScrollRippleMs = now;
+        const nx = 0.2 + Math.random() * 0.6;
+        const ny = dy > 0 ? 0.82 : 0.18;
+        const amp = Math.min(0.45, 0.18 + Math.abs(dy) / 280);
+
+        if (gl) {
+          spawnRipple(nx, ny, amp, 0.068, 64.0, 0.42, 0.026);
+        } else {
+          spawnFallbackRipple(nx * window.innerWidth, ny * window.innerHeight, false);
+        }
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       if (staticModeRef.current) return;
       const now = performance.now();
@@ -472,6 +546,7 @@ export function PondRippleCanvas({
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     let rafId = 0;
     let isDisposed = false;
@@ -508,6 +583,8 @@ export function PondRippleCanvas({
           const uResolution = gl.getUniformLocation(program, 'uResolution');
           const uTime = gl.getUniformLocation(program, 'uTime');
           const uTheme = gl.getUniformLocation(program, 'uTheme');
+          const uScrollOffset = gl.getUniformLocation(program, 'uScrollOffset');
+          const uScrollVel = gl.getUniformLocation(program, 'uScrollVel');
           const uRipplesALoc = gl.getUniformLocation(program, 'uRipplesA[0]');
           const uRipplesBLoc = gl.getUniformLocation(program, 'uRipplesB[0]');
 
@@ -535,9 +612,14 @@ export function PondRippleCanvas({
               const isStatic = staticModeRef.current;
 
               currentThemeVal += (themeTargetRef.current - currentThemeVal) * 0.12;
+              currentScrollOffset += (targetScrollOffset - currentScrollOffset) * 0.08;
+              currentScrollVel += (targetScrollVel - currentScrollVel) * 0.14;
+              targetScrollVel *= 0.86;
 
               if (isStatic) {
                 ripplesA.fill(0);
+                currentScrollVel = 0;
+                targetScrollVel = 0;
               } else if (now - lastInteractTime > 10000 && now - lastAmbientTime > 10000) {
                 lastAmbientTime = now;
                 const rx = 0.18 + Math.random() * 0.64;
@@ -548,6 +630,8 @@ export function PondRippleCanvas({
               gl.uniform2f(uResolution, canvas.width, canvas.height);
               gl.uniform1f(uTime, isStatic ? 0 : (now - simStartMs) * 0.001);
               gl.uniform1f(uTheme, currentThemeVal);
+              if (uScrollOffset) gl.uniform1f(uScrollOffset, currentScrollOffset);
+              if (uScrollVel) gl.uniform1f(uScrollVel, isStatic ? 0 : currentScrollVel);
               if (uRipplesALoc) gl.uniform4fv(uRipplesALoc, ripplesA);
               if (uRipplesBLoc) gl.uniform4fv(uRipplesBLoc, ripplesB);
               gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -565,6 +649,7 @@ export function PondRippleCanvas({
             window.removeEventListener('resize', handleResize);
             window.removeEventListener('pointermove', onPointerMove);
             window.removeEventListener('pointerdown', onPointerDown);
+            window.removeEventListener('scroll', onScroll);
             gl.deleteBuffer(buffer);
             gl.deleteProgram(program);
             gl.deleteShader(vShader);
@@ -582,6 +667,7 @@ export function PondRippleCanvas({
       return () => {
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerdown', onPointerDown);
+        window.removeEventListener('scroll', onScroll);
       };
     }
 
@@ -600,13 +686,15 @@ export function PondRippleCanvas({
       const w = window.innerWidth;
       const h = window.innerHeight;
       const isLight = themeTargetRef.current > 0.5;
+      currentScrollOffset += (targetScrollOffset - currentScrollOffset) * 0.08;
+      const gradY = h * Math.max(0.18, Math.min(0.65, 0.4 - currentScrollOffset * 0.08));
 
       const grad = ctx.createRadialGradient(
         w * 0.5,
-        h * 0.4,
+        gradY,
         20,
         w * 0.5,
-        h * 0.45,
+        gradY + h * 0.05,
         Math.max(w, h) * 0.8
       );
       if (isLight) {
@@ -656,6 +744,7 @@ export function PondRippleCanvas({
       window.removeEventListener('resize', resize2D);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('scroll', onScroll);
     };
   }, []);
 

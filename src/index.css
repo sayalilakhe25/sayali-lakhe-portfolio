@@ -20,6 +20,8 @@
     --pill-bg: rgba(79, 209, 197, 0.08);
     --pill-border: rgba(79, 209, 197, 0.24);
     --shadow-card: 0 20px 50px -24px rgba(0, 0, 0, 0.75);
+    --text-glow: 0 0 18px rgba(79, 209, 197, 0.55), 0 0 36px rgba(56, 189, 248, 0.28);
+    --text-glow-soft: 0 0 14px rgba(234, 244, 248, 0.42), 0 0 28px rgba(79, 209, 197, 0.25);
     color-scheme: dark;
   }
 
@@ -41,6 +43,8 @@
     --pill-bg: rgba(13, 148, 136, 0.08);
     --pill-border: rgba(13, 148, 136, 0.24);
     --shadow-card: 0 20px 50px -24px rgba(9, 27, 36, 0.14);
+    --text-glow: 0 0 14px rgba(13, 148, 136, 0.35), 0 0 26px rgba(2, 132, 199, 0.18);
+    --text-glow-soft: 0 0 12px rgba(13, 148, 136, 0.24);
     color-scheme: light;
   }
 
@@ -200,6 +204,48 @@
 
 .animate-scroll-line {
   animation: scrollLine 2.4s ease-in-out infinite;
+}
+
+.lightable-text {
+  transition: color 0.25s ease, text-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.lightable-text:hover {
+  text-shadow: var(--text-glow-soft);
+  filter: brightness(1.12);
+}
+
+.lightable-heading {
+  transition: color 0.25s ease, text-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.lightable-heading:hover {
+  color: var(--text-primary);
+  text-shadow: var(--text-glow);
+  filter: brightness(1.08);
+}
+
+.lightable-accent {
+  transition: color 0.25s ease, text-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.lightable-accent:hover {
+  text-shadow: var(--text-glow);
+  filter: brightness(1.18);
+}
+
+.nav-link-light {
+  transition: color 0.25s ease, text-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.nav-link-light:hover {
+  color: var(--accent-water);
+  text-shadow: var(--text-glow);
+  background-color: var(--pill-bg);
+}
+
+.hero-metric-card:hover {
+  box-shadow: 0 0 24px -6px rgba(79, 209, 197, 0.32);
 }
 
 @media (prefers-reduced-motion: reduce) {
