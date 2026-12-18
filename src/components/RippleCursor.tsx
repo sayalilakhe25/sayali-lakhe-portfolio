@@ -37,6 +37,7 @@ export function RippleCursor({ enabled }: RippleCursorProps) {
     let currentOpacity = 0;
     let targetOpacity = 0;
     let isHovered = false;
+    let lastHovered: boolean | null = null;
     let isPressed = false;
     let needsSnap = true;
 
@@ -123,25 +124,36 @@ export function RippleCursor({ enabled }: RippleCursorProps) {
       const scaleFactor = 1 - Math.exp(-20 * dtSec);
       const opacityFactor = 1 - Math.exp(-22 * dtSec);
 
-      ringX += (targetX - ringX) * posFactor;
-      ringY += (targetY - ringY) * posFactor;
-
       const targetScale = isPressed ? 0.82 : isHovered ? 1.42 : 1;
-      currentScale += (targetScale - currentScale) * scaleFactor;
-      currentOpacity += (targetOpacity - currentOpacity) * opacityFactor;
+      const settled =
+        Math.abs(targetX - ringX) < 0.05 &&
+        Math.abs(targetY - ringY) < 0.05 &&
+        Math.abs(targetScale - currentScale) < 0.002 &&
+        Math.abs(targetOpacity - currentOpacity) < 0.005;
 
       const ringEl = ringRef.current;
       if (ringEl) {
-        ringEl.style.transform = `translate3d(${(ringX - RING_RADIUS).toFixed(2)}px, ${(
-          ringY - RING_RADIUS
-        ).toFixed(2)}px, 0) scale(${currentScale.toFixed(3)})`;
-        ringEl.style.opacity = currentOpacity < 0.01 ? '0' : currentOpacity.toFixed(3);
-        ringEl.style.borderColor = isHovered
-          ? 'color-mix(in srgb, var(--accent-water) 90%, transparent)'
-          : 'color-mix(in srgb, var(--accent-water) 62%, transparent)';
-        ringEl.style.backgroundColor = isHovered
-          ? 'color-mix(in srgb, var(--accent-water) 10%, transparent)'
-          : 'transparent';
+        if (!settled) {
+          ringX += (targetX - ringX) * posFactor;
+          ringY += (targetY - ringY) * posFactor;
+          currentScale += (targetScale - currentScale) * scaleFactor;
+          currentOpacity += (targetOpacity - currentOpacity) * opacityFactor;
+
+          ringEl.style.transform = `translate3d(${(ringX - RING_RADIUS).toFixed(2)}px, ${(
+            ringY - RING_RADIUS
+          ).toFixed(2)}px, 0) scale(${currentScale.toFixed(3)})`;
+          ringEl.style.opacity = currentOpacity < 0.01 ? '0' : currentOpacity.toFixed(3);
+        }
+
+        if (lastHovered !== isHovered) {
+          lastHovered = isHovered;
+          ringEl.style.borderColor = isHovered
+            ? 'color-mix(in srgb, var(--accent-water) 90%, transparent)'
+            : 'color-mix(in srgb, var(--accent-water) 62%, transparent)';
+          ringEl.style.backgroundColor = isHovered
+            ? 'color-mix(in srgb, var(--accent-water) 10%, transparent)'
+            : 'transparent';
+        }
       }
 
       const pulseEl = pulseRef.current;

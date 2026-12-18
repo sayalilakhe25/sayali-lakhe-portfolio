@@ -9,7 +9,7 @@ interface FooterProps {
 export function Footer({ calmWater, onToggleCalmWater }: FooterProps) {
   return (
     <footer
-      className="relative border-t border-[var(--border-hairline)] backdrop-blur-md py-12 sm:py-14 px-4 sm:px-6 lg:px-10"
+      className="relative border-t border-[var(--border-hairline)] py-12 sm:py-14 px-4 sm:px-6 lg:px-10"
       style={{ backgroundColor: 'var(--nav-bg)' }}
     >
       <div className="mx-auto flex max-w-[1440px] flex-col sm:flex-row items-center justify-between gap-5">

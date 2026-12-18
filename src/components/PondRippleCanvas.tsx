@@ -17,7 +17,7 @@ interface FallbackRipple {
   lineWidth: number;
 }
 
-const MAX_RIPPLES = 32;
+const MAX_RIPPLES = 18;
 
 const VERTEX_SHADER_SOURCE = `
   attribute vec2 aPosition;
@@ -40,8 +40,8 @@ const FRAGMENT_SHADER_SOURCE = `
   uniform float uTheme; // 0.0 = dark pond, 1.0 = light morning pond
   uniform float uScrollOffset; // smoothed normalized scroll distance
   uniform float uScrollVel; // smoothed signed scroll velocity
-  uniform vec4 uRipplesA[32]; // (normX, normY, birthTimeSec, amplitude)
-  uniform vec4 uRipplesB[32]; // (speed, waveNumberK, decayRate, packetWidth)
+  uniform vec4 uRipplesA[18]; // (normX, normY, birthTimeSec, amplitude)
+  uniform vec4 uRipplesB[18]; // (speed, waveNumberK, decayRate, packetWidth)
 
   varying vec2 vUv;
 
@@ -64,99 +64,38 @@ const FRAGMENT_SHADER_SOURCE = `
     return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
   }
 
-  float fbm(vec2 p) {
-    float v = 0.0;
-    float a = 0.5;
-    for (int i = 0; i < 3; i++) {
-      v += a * valueNoise(p);
-      p = p * 2.03 + vec2(17.1, 31.7);
-      a *= 0.5;
-    }
-    return v;
+  float fbm2(vec2 p) {
+    return valueNoise(p) * 0.65 + valueNoise(p * 2.07 + vec2(17.1, 31.7)) * 0.35;
   }
 
-  // Smooth slowly drifting cellular Voronoi network for underwater light caustics
-  float voronoiCaustics(vec2 uv, float t) {
-    vec2 g = floor(uv);
-    vec2 f = fract(uv);
-    float d1 = 8.0;
-    float d2 = 8.0;
-
-    for (int y = -1; y <= 1; y++) {
-      for (int x = -1; x <= 1; x++) {
-        vec2 lattice = vec2(float(x), float(y));
-        vec2 rnd = hash22(g + lattice);
-        vec2 offset = 0.5 + 0.4 * sin(t * 0.52 + 6.2831 * rnd);
-        vec2 diff = lattice + offset - f;
-        float dist = dot(diff, diff);
-        if (dist < d1) {
-          d2 = d1;
-          d1 = dist;
-        } else if (dist < d2) {
-          d2 = dist;
-        }
-      }
-    }
-
-    float edge = sqrt(d2) - sqrt(d1);
-    return 1.0 - smoothstep(0.0, 0.26, edge);
+  // Loop-free triple-wave interference caustics for fast crisp underwater light nets
+  float fastCaustics(vec2 uv, float t) {
+    vec2 a = vec2(uv.x * 0.86 - uv.y * 0.51, uv.x * 0.51 + uv.y * 0.86);
+    vec2 b = vec2(uv.x * 0.39 + uv.y * 0.92, -uv.x * 0.92 + uv.y * 0.39);
+    float w1 = sin(a.x * 3.2 + t * 0.62 + sin(a.y * 2.4 - t * 0.45));
+    float w2 = sin(b.x * 4.1 - t * 0.54 + cos(b.y * 2.9 + t * 0.51));
+    float w3 = sin((a.y + b.x) * 3.6 + t * 0.48);
+    float r1 = clamp(1.0 - abs(w1), 0.0, 1.0);
+    float r2 = clamp(1.0 - abs(w2), 0.0, 1.0);
+    float r3 = clamp(1.0 - abs(w3), 0.0, 1.0);
+    return clamp((r1 * r1 * r1 + r2 * r2 * r2 + r3 * r3 * r3) * 0.48, 0.0, 1.0);
   }
 
-  // Subtle submerged river-stone & organic silt pond bed
+  // Fast submerged pond bed with organic mineral stone variation & depth absorption
   vec3 submergedPondBed(vec2 bedUv, float radialDist, float t, float theme) {
-    // Organic pebble Voronoi cells
-    vec2 pUv = bedUv * 7.2;
-    vec2 g = floor(pUv);
-    vec2 f = fract(pUv);
-    float d1 = 8.0;
-    float d2 = 8.0;
-    vec2 stoneId = vec2(0.0);
+    float macro = fbm2(bedUv * 3.4 + vec2(t * 0.006, -t * 0.005));
+    float grain = fbm2(bedUv * 8.5 + vec2(4.2, -3.1));
+    float depthFade = smoothstep(1.25, 0.08, radialDist);
 
-    for (int y = -1; y <= 1; y++) {
-      for (int x = -1; x <= 1; x++) {
-        vec2 lattice = vec2(float(x), float(y));
-        vec2 cell = g + lattice;
-        vec2 rnd = hash22(cell);
-        vec2 center = lattice + 0.22 + 0.56 * rnd - f;
-        float dist = dot(center, center);
-        if (dist < d1) {
-          d2 = d1;
-          d1 = dist;
-          stoneId = cell;
-        } else if (dist < d2) {
-          d2 = dist;
-        }
-      }
-    }
-
-    float edgeDist = sqrt(d2) - sqrt(d1);
-    float stoneMask = smoothstep(0.02, 0.22, edgeDist);
-    float stoneDome = sqrt(clamp(1.0 - d1 * 1.45, 0.0, 1.0));
-    float stoneTone = hash22(stoneId).x;
-    float mineralGrain = fbm(bedUv * 18.0);
-    float siltSoftness = fbm(bedUv * 2.8 + vec2(t * 0.008, -t * 0.006));
-
-    // Dark pond bed: deep muted basalt/slate stones filtered through deep teal water
-    vec3 darkSilt   = vec3(0.012, 0.032, 0.044);
-    vec3 darkStoneA = vec3(0.024, 0.064, 0.082);
-    vec3 darkStoneB = vec3(0.042, 0.104, 0.126);
-    vec3 darkStone  = mix(darkStoneA, darkStoneB, stoneTone * 0.7 + mineralGrain * 0.3);
-    darkStone      *= (0.72 + 0.38 * stoneDome);
-    vec3 darkBed    = mix(darkSilt, darkStone, stoneMask * 0.78);
-    // Beer-Lambert water absorption toward edges so text remains calm & legible
+    vec3 darkSilt      = vec3(0.012, 0.032, 0.044);
+    vec3 darkStone     = mix(vec3(0.022, 0.058, 0.076), vec3(0.044, 0.106, 0.128), macro * 0.65 + grain * 0.35);
     vec3 darkDeepWater = vec3(0.013, 0.036, 0.050);
-    float depthFade = smoothstep(1.22, 0.08, radialDist);
-    darkBed = mix(darkDeepWater, darkBed, depthFade * (0.42 + 0.28 * siltSoftness));
+    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * (0.45 + 0.3 * macro));
 
-    // Light pond bed: sunlit river pebbles under clear spring water
-    vec3 lightSilt   = vec3(0.67, 0.81, 0.85);
-    vec3 lightStoneA = vec3(0.75, 0.87, 0.91);
-    vec3 lightStoneB = vec3(0.92, 0.97, 0.98);
-    vec3 lightStone  = mix(lightStoneA, lightStoneB, stoneTone * 0.7 + mineralGrain * 0.3);
-    lightStone      *= (0.78 + 0.24 * stoneDome);
-    vec3 lightBed    = mix(lightSilt, lightStone, stoneMask * 0.82);
+    vec3 lightSilt      = vec3(0.67, 0.81, 0.85);
+    vec3 lightStone     = mix(vec3(0.75, 0.87, 0.91), vec3(0.92, 0.97, 0.98), macro * 0.65 + grain * 0.35);
     vec3 lightDeepWater = vec3(0.77, 0.89, 0.93);
-    lightBed = mix(lightDeepWater, lightBed, depthFade * (0.68 + 0.24 * siltSoftness));
+    vec3 lightBed       = mix(lightDeepWater, mix(lightSilt, lightStone, 0.82), depthFade * (0.68 + 0.24 * macro));
 
     return mix(darkBed, lightBed, theme);
   }
@@ -198,13 +137,9 @@ const FRAGMENT_SHADER_SOURCE = `
     addStokesWave(wp, normalize(vec2(0.84, 0.54)), 5.4, 0.56, t, 0.022, slope, height, curv);
     addStokesWave(wp, normalize(vec2(-0.56, 0.83)), 7.2, 0.46, t, 0.016, slope, height, curv);
 
-    // 2 medium cross-swells
-    addStokesWave(wp, normalize(vec2(0.92, -0.39)), 12.6, 0.82, t, 0.010, slope, height, curv);
-    addStokesWave(wp, normalize(vec2(-0.34, -0.94)), 15.8, -0.70, t, 0.008, slope, height, curv);
-
-    // 2 fine capillary wavelets
-    addStokesWave(wp, normalize(vec2(0.68, 0.73)), 23.5, 1.18, t, 0.0045, slope, height, curv);
-    addStokesWave(wp, normalize(vec2(-0.79, 0.61)), 29.0, -1.04, t, 0.0032, slope, height, curv);
+    // 2 crisp capillary cross-waves
+    addStokesWave(wp, normalize(vec2(0.92, -0.39)), 14.5, 0.88, t, 0.009, slope, height, curv);
+    addStokesWave(wp, normalize(vec2(-0.38, -0.92)), 21.0, -0.94, t, 0.0055, slope, height, curv);
   }
 
   // Rolling organic Stokes swells driven by page scroll velocity
@@ -255,13 +190,13 @@ const FRAGMENT_SHADER_SOURCE = `
     // Exact 32-bit float analytical dispersive circular Stokes wave-packet evaluation
     float organicWarp = (valueNoise(p * 3.1 + vec2(uTime * 0.14, -uTime * 0.11)) - 0.5) * 0.014;
 
-    for (int i = 0; i < 32; i++) {
+    for (int i = 0; i < 18; i++) {
       vec4 ra = uRipplesA[i];
       float amp = ra.w;
       if (amp <= 0.001) continue;
 
       float age = uTime - ra.z;
-      if (age <= 0.0 || age > 16.0) continue;
+      if (age <= 0.0 || age > 7.5) continue;
 
       vec4 rb = uRipplesB[i];
       float speed = rb.x;
@@ -321,21 +256,15 @@ const FRAGMENT_SHADER_SOURCE = `
 
     vec3 bedColor = submergedPondBed(bedUvG, radialDist, uTime, uTheme);
 
-    // 2-layer refracted Voronoi caustics with prismatic RGB chromatic dispersion & wave curvature focusing
+    // Loop-free refracted interference caustics with prismatic RGB chromatic dispersion
     vec2 causticParallax = vec2(0.0, -uScrollOffset * 0.08);
-    vec2 causticBaseUv = bedUvG + causticParallax + N.xy * 0.14;
-    vec2 causticDisp = N.xy * 0.009;
+    vec2 causticBaseUv = (bedUvG + causticParallax + N.xy * 0.14) * 3.8;
+    vec2 causticDisp = N.xy * 0.036;
 
-    vec2 cUv1 = causticBaseUv * 3.8 + vec2(uTime * 0.034, -uTime * 0.024);
-    vec2 cUv2 = causticBaseUv * 6.2 + vec2(-uTime * 0.026, uTime * 0.030);
-
-    float c1R = voronoiCaustics(cUv1 + causticDisp * 3.8, uTime);
-    float c1G = voronoiCaustics(cUv1, uTime);
-    float c1B = voronoiCaustics(cUv1 - causticDisp * 3.8, uTime);
-    float c2G = voronoiCaustics(cUv2, -uTime * 0.8);
-
-    vec3 causticNet = vec3(c1R, c1G, c1B) * 0.62 + vec3(c2G) * 0.38;
-    vec3 causticPower = pow(clamp(causticNet, 0.0, 1.0), vec3(1.85));
+    float cR = fastCaustics(causticBaseUv + causticDisp, uTime);
+    float cG = fastCaustics(causticBaseUv, uTime);
+    float cB = fastCaustics(causticBaseUv - causticDisp, uTime);
+    vec3 causticPower = vec3(cR, cG, cB);
     float waveFocus = clamp(1.0 + curv * 0.036, 0.45, 2.7);
     float causticFade = smoothstep(1.25, 0.06, radialDist);
 
@@ -352,7 +281,7 @@ const FRAGMENT_SHADER_SOURCE = `
     float fresnel = 0.02 + 0.98 * pow(1.0 - cosTheta, 5.0);
 
     vec2 skySampleUv = vUv + R.xy * 0.28;
-    float canopyShade = fbm(skySampleUv * 2.5 + vec2(uTime * 0.006, -uTime * 0.004));
+    float canopyShade = valueNoise(skySampleUv * 2.6 + vec2(uTime * 0.008, -uTime * 0.005));
     vec3 darkSkyReflect = mix(
       vec3(0.04, 0.14, 0.20),
       vec3(0.18, 0.46, 0.54),
@@ -451,10 +380,10 @@ export function PondRippleCanvas({
       depth: false,
       stencil: false,
       preserveDrawingBuffer: false,
-      powerPreference: 'low-power',
+      powerPreference: 'default',
     });
 
-    // Ring buffer of active analytical ripples (32 x vec4 pairs)
+    // Ring buffer of active analytical ripples (18 x vec4 pairs)
     const ripplesA = new Float32Array(MAX_RIPPLES * 4);
     const ripplesB = new Float32Array(MAX_RIPPLES * 4);
     let rippleHead = 0;
@@ -566,7 +495,7 @@ export function PondRippleCanvas({
       const dx = e.clientX - lastMoveX;
       const dy = e.clientY - lastMoveY;
       const dist = Math.hypot(dx, dy);
-      if (dist < 10 || now - lastMoveMs < 26) return;
+      if (dist < 16 || now - lastMoveMs < 38) return;
 
       lastMoveX = e.clientX;
       lastMoveY = e.clientY;
@@ -652,11 +581,14 @@ export function PondRippleCanvas({
           const uRipplesALoc = gl.getUniformLocation(program, 'uRipplesA[0]');
           const uRipplesBLoc = gl.getUniformLocation(program, 'uRipplesB[0]');
 
+          let needsStaticDraw = true;
+          let wasStatic = staticModeRef.current;
+
           const handleResize = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-            canvas.width = Math.floor(window.innerWidth * dpr);
-            canvas.height = Math.floor(window.innerHeight * dpr);
+            canvas.width = Math.min(960, Math.max(320, Math.round(window.innerWidth * 0.62)));
+            canvas.height = Math.min(600, Math.max(240, Math.round(window.innerHeight * 0.62)));
             gl.viewport(0, 0, canvas.width, canvas.height);
+            needsStaticDraw = true;
           };
 
           handleResize();
@@ -674,32 +606,54 @@ export function PondRippleCanvas({
 
             if (!document.hidden) {
               const isStatic = staticModeRef.current;
+              const targetTheme = themeTargetRef.current;
+              const themeSettled = Math.abs(targetTheme - currentThemeVal) < 0.002;
+              const scrollSettled = Math.abs(targetScrollOffset - currentScrollOffset) < 0.002;
 
-              currentThemeVal += (themeTargetRef.current - currentThemeVal) * 0.12;
-              currentScrollOffset += (targetScrollOffset - currentScrollOffset) * 0.13;
+              currentThemeVal = themeSettled
+                ? targetTheme
+                : currentThemeVal + (targetTheme - currentThemeVal) * 0.12;
+              currentScrollOffset = scrollSettled
+                ? targetScrollOffset
+                : currentScrollOffset + (targetScrollOffset - currentScrollOffset) * 0.13;
               currentScrollVel += (targetScrollVel - currentScrollVel) * 0.2;
               targetScrollVel *= 0.86;
 
               if (isStatic) {
-                ripplesA.fill(0);
-                currentScrollVel = 0;
-                targetScrollVel = 0;
-              } else if (now - lastInteractTime > 6000 && now - lastAmbientTime > 6500) {
-                lastAmbientTime = now;
-                const rx = 0.18 + Math.random() * 0.64;
-                const ry = 0.18 + Math.random() * 0.64;
-                const themeAmpBoost = themeTargetRef.current > 0.5 ? 1.3 : 1.0;
-                spawnRipple(rx, ry, 0.54 * themeAmpBoost, 0.10, 56.0, 0.30, 0.028);
-              }
+                if (!wasStatic || !themeSettled || !scrollSettled || needsStaticDraw) {
+                  ripplesA.fill(0);
+                  currentScrollVel = 0;
+                  targetScrollVel = 0;
+                  gl.uniform2f(uResolution, canvas.width, canvas.height);
+                  gl.uniform1f(uTime, 0);
+                  gl.uniform1f(uTheme, currentThemeVal);
+                  if (uScrollOffset) gl.uniform1f(uScrollOffset, currentScrollOffset);
+                  if (uScrollVel) gl.uniform1f(uScrollVel, 0);
+                  if (uRipplesALoc) gl.uniform4fv(uRipplesALoc, ripplesA);
+                  if (uRipplesBLoc) gl.uniform4fv(uRipplesBLoc, ripplesB);
+                  gl.drawArrays(gl.TRIANGLES, 0, 6);
+                  needsStaticDraw = false;
+                }
+              } else {
+                if (now - lastInteractTime > 6000 && now - lastAmbientTime > 6500) {
+                  lastAmbientTime = now;
+                  const rx = 0.18 + Math.random() * 0.64;
+                  const ry = 0.18 + Math.random() * 0.64;
+                  const themeAmpBoost = themeTargetRef.current > 0.5 ? 1.3 : 1.0;
+                  spawnRipple(rx, ry, 0.54 * themeAmpBoost, 0.10, 56.0, 0.30, 0.028);
+                }
 
-              gl.uniform2f(uResolution, canvas.width, canvas.height);
-              gl.uniform1f(uTime, isStatic ? 0 : (now - simStartMs) * 0.001);
-              gl.uniform1f(uTheme, currentThemeVal);
-              if (uScrollOffset) gl.uniform1f(uScrollOffset, currentScrollOffset);
-              if (uScrollVel) gl.uniform1f(uScrollVel, isStatic ? 0 : currentScrollVel);
-              if (uRipplesALoc) gl.uniform4fv(uRipplesALoc, ripplesA);
-              if (uRipplesBLoc) gl.uniform4fv(uRipplesBLoc, ripplesB);
-              gl.drawArrays(gl.TRIANGLES, 0, 6);
+                gl.uniform2f(uResolution, canvas.width, canvas.height);
+                gl.uniform1f(uTime, (now - simStartMs) * 0.001);
+                gl.uniform1f(uTheme, currentThemeVal);
+                if (uScrollOffset) gl.uniform1f(uScrollOffset, currentScrollOffset);
+                if (uScrollVel) gl.uniform1f(uScrollVel, currentScrollVel);
+                if (uRipplesALoc) gl.uniform4fv(uRipplesALoc, ripplesA);
+                if (uRipplesBLoc) gl.uniform4fv(uRipplesBLoc, ripplesB);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+                needsStaticDraw = true;
+              }
+              wasStatic = isStatic;
             }
 
             rafId = requestAnimationFrame(renderWebGL);

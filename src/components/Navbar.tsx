@@ -26,7 +26,7 @@ export function Navbar({
 
   return (
     <header
-      className="fixed top-0 inset-x-0 z-40 h-20 border-b border-[var(--border-hairline)] backdrop-blur-md transition-colors duration-300"
+      className="fixed top-0 inset-x-0 z-40 h-20 border-b border-[var(--border-hairline)] transition-colors duration-300"
       style={{ backgroundColor: 'var(--nav-bg)' }}
     >
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
