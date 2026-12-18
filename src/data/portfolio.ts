@@ -30,6 +30,7 @@ export interface ProjectItem {
   highlights: string[];
   technologies: string[];
   outcomeBadge: string;
+  githubUrl?: string;
 }
 
 export interface SkillGroup {
@@ -225,6 +226,40 @@ export const PROJECTS: ProjectItem[] = [
     ],
     technologies: ['Web & App Dev', 'UI/UX', 'API Integration', 'Firebase', 'Git & GitHub'],
     outcomeBadge: 'Ongoing Work',
+  },
+  {
+    id: 'voxera-voice-agent',
+    title: 'VOXERA — Real-Time AI Voice Agent',
+    period: '2026',
+    category: 'Hackathons & AI',
+    subtitle: 'WebSocket Voice Agent · Gemini Live API',
+    summary:
+      'Built a low-latency voice agent that streams live browser audio over WebSockets to the Gemini Live API, with interruption handling and live transcripts.',
+    highlights: [
+      'Streamed microphone audio in real time using Web Audio API, AudioWorklet, and a persistent Node.js WebSocket server.',
+      'Added barge-in support so local playback stops immediately when the user speaks or says "stop".',
+      'Kept API keys server-side and tracked per-turn audio latency alongside live user and assistant transcripts.',
+    ],
+    technologies: ['React', 'TypeScript', 'Node.js', 'WebSockets', 'Gemini Live API'],
+    outcomeBadge: 'Real-Time Voice AI',
+    githubUrl: 'https://github.com/sayalilakhe25/VOXERA',
+  },
+  {
+    id: 'meetsphere-ui',
+    title: 'MeetSphere Video Conferencing UI',
+    period: '2026',
+    category: 'Web & Client',
+    subtitle: 'Video Meeting Interface · React & TypeScript',
+    summary:
+      'Built a modern video conferencing web interface with meeting controls, responsive layouts, and reusable UI components translated from a Figma design.',
+    highlights: [
+      'Implemented the meeting interface in React, TypeScript, Vite, and Tailwind CSS with accessible Radix UI primitives.',
+      'Added smooth motion transitions and modular panels for calls, participants, and controls.',
+      'Structured the frontend for clean component reuse and responsive viewing across desktop and tablet screens.',
+    ],
+    technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Radix UI'],
+    outcomeBadge: 'Open Source UI',
+    githubUrl: 'https://github.com/sayalilakhe25/Meetspherevideoconferencingui',
   },
 ];
 

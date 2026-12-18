@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Layers, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Github, Layers, X } from 'lucide-react';
 import { PROJECTS, ProjectCategory, ProjectItem } from '../data/portfolio';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
@@ -117,14 +117,28 @@ export function ProjectsSection() {
                     {project.outcomeBadge}
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(project)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-4 py-1.5 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:bg-[var(--cta-bg)] hover:text-[var(--cta-text)]"
-                  >
-                    View Details
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${project.title} on GitHub`}
+                        title="View repository on GitHub"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-water)]"
+                      >
+                        <Github className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-4 py-1.5 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:bg-[var(--cta-bg)] hover:text-[var(--cta-text)]"
+                    >
+                      View Details
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </article>
             </Reveal>
@@ -187,15 +201,29 @@ export function ProjectsSection() {
               </ul>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {selectedProject.technologies.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-md border border-[var(--border-hairline)] bg-[var(--pill-bg)] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--accent-water)]"
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {selectedProject.technologies.map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded-md border border-[var(--border-hairline)] bg-[var(--pill-bg)] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--accent-water)]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              {selectedProject.githubUrl && (
+                <a
+                  href={selectedProject.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-1.5 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
                 >
-                  {tech}
-                </span>
-              ))}
+                  <Github className="h-3.5 w-3.5" />
+                  View on GitHub
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              )}
             </div>
           </div>
         </div>
