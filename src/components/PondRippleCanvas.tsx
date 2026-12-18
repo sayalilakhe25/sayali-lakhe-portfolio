@@ -29,10 +29,16 @@ const VERTEX_SHADER_SOURCE = `
 `;
 
 const FRAGMENT_SHADER_SOURCE = `
+  #ifdef MOBILE_GPU
+  precision mediump float;
+  #define RIPPLE_COUNT 8
+  #else
   #ifdef GL_FRAGMENT_PRECISION_HIGH
   precision highp float;
   #else
   precision mediump float;
+  #endif
+  #define RIPPLE_COUNT 18
   #endif
 
   uniform vec2 uResolution;
@@ -83,9 +89,21 @@ const FRAGMENT_SHADER_SOURCE = `
 
   // Fast submerged pond bed with organic mineral stone variation & depth absorption
   vec3 submergedPondBed(vec2 bedUv, float radialDist, float t, float theme) {
+    float depthFade = smoothstep(1.25, 0.08, radialDist);
+
+    #ifdef MOBILE_GPU
+    vec3 darkSilt      = vec3(0.012, 0.032, 0.044);
+    vec3 darkStone     = vec3(0.032, 0.080, 0.100);
+    vec3 darkDeepWater = vec3(0.013, 0.036, 0.050);
+    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * 0.58);
+
+    vec3 lightSilt      = vec3(0.67, 0.81, 0.85);
+    vec3 lightStone     = vec3(0.84, 0.92, 0.95);
+    vec3 lightDeepWater = vec3(0.77, 0.89, 0.93);
+    vec3 lightBed       = mix(lightDeepWater, mix(lightSilt, lightStone, 0.82), depthFade * 0.78);
+    #else
     float macro = fbm2(bedUv * 3.4 + vec2(t * 0.006, -t * 0.005));
     float grain = fbm2(bedUv * 8.5 + vec2(4.2, -3.1));
-    float depthFade = smoothstep(1.25, 0.08, radialDist);
 
     vec3 darkSilt      = vec3(0.012, 0.032, 0.044);
     vec3 darkStone     = mix(vec3(0.022, 0.058, 0.076), vec3(0.044, 0.106, 0.128), macro * 0.65 + grain * 0.35);
@@ -96,6 +114,7 @@ const FRAGMENT_SHADER_SOURCE = `
     vec3 lightStone     = mix(vec3(0.75, 0.87, 0.91), vec3(0.92, 0.97, 0.98), macro * 0.65 + grain * 0.35);
     vec3 lightDeepWater = vec3(0.77, 0.89, 0.93);
     vec3 lightBed       = mix(lightDeepWater, mix(lightSilt, lightStone, 0.82), depthFade * (0.68 + 0.24 * macro));
+    #endif
 
     return mix(darkBed, lightBed, theme);
   }
@@ -130,6 +149,11 @@ const FRAGMENT_SHADER_SOURCE = `
     inout float height,
     inout float curv
   ) {
+    #ifdef MOBILE_GPU
+    // 2 broad Stokes swells on mobile GPUs for crisp 30fps waves without shader stall
+    addStokesWave(p, normalize(vec2(0.84, 0.54)), 5.4, 0.56, t, 0.022, slope, height, curv);
+    addStokesWave(p, normalize(vec2(-0.56, 0.83)), 7.2, 0.46, t, 0.016, slope, height, curv);
+    #else
     float domainShift = (valueNoise(p * 1.45 + vec2(t * 0.08, -t * 0.06)) - 0.5) * 0.35;
     vec2 wp = p + vec2(domainShift * 0.45, -domainShift * 0.35);
 
@@ -140,6 +164,7 @@ const FRAGMENT_SHADER_SOURCE = `
     // 2 crisp capillary cross-waves
     addStokesWave(wp, normalize(vec2(0.92, -0.39)), 14.5, 0.88, t, 0.009, slope, height, curv);
     addStokesWave(wp, normalize(vec2(-0.38, -0.92)), 21.0, -0.94, t, 0.0055, slope, height, curv);
+    #endif
   }
 
   // Rolling organic Stokes swells driven by page scroll velocity
@@ -187,15 +212,17 @@ const FRAGMENT_SHADER_SOURCE = `
     // Flowing water current while scrolling
     addScrollCurrent(p, uTime, uScrollOffset, uScrollVel, slope, h, curv);
 
-    // Exact 32-bit float analytical dispersive circular Stokes wave-packet evaluation
+    // Precomputed-age analytical dispersive circular Stokes wave-packet evaluation
+    #ifndef MOBILE_GPU
     float organicWarp = (valueNoise(p * 3.1 + vec2(uTime * 0.14, -uTime * 0.11)) - 0.5) * 0.014;
+    #endif
 
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < RIPPLE_COUNT; i++) {
       vec4 ra = uRipplesA[i];
       float amp = ra.w;
       if (amp <= 0.001) continue;
 
-      float age = uTime - ra.z;
+      float age = ra.z;
       if (age <= 0.0 || age > 7.5) continue;
 
       vec4 rb = uRipplesB[i];
@@ -207,7 +234,11 @@ const FRAGMENT_SHADER_SOURCE = `
       vec2 center = vec2(ra.x * aspect, ra.y);
       vec2 delta = p - center;
       float rawR = length(delta);
+      #ifdef MOBILE_GPU
+      float r = rawR;
+      #else
       float r = rawR + organicWarp * smoothstep(0.0, 0.04, rawR);
+      #endif
       float front = speed * age;
       float sigma = width + age * 0.012;
       float dr = r - front;
@@ -256,15 +287,20 @@ const FRAGMENT_SHADER_SOURCE = `
 
     vec3 bedColor = submergedPondBed(bedUvG, radialDist, uTime, uTheme);
 
-    // Loop-free refracted interference caustics with prismatic RGB chromatic dispersion
+    // Loop-free refracted interference caustics
     vec2 causticParallax = vec2(0.0, -uScrollOffset * 0.08);
     vec2 causticBaseUv = (bedUvG + causticParallax + N.xy * 0.14) * 3.8;
-    vec2 causticDisp = N.xy * 0.036;
 
+    #ifdef MOBILE_GPU
+    float cM = fastCaustics(causticBaseUv, uTime);
+    vec3 causticPower = vec3(cM);
+    #else
+    vec2 causticDisp = N.xy * 0.036;
     float cR = fastCaustics(causticBaseUv + causticDisp, uTime);
     float cG = fastCaustics(causticBaseUv, uTime);
     float cB = fastCaustics(causticBaseUv - causticDisp, uTime);
     vec3 causticPower = vec3(cR, cG, cB);
+    #endif
     float waveFocus = clamp(1.0 + curv * 0.036, 0.45, 2.7);
     float causticFade = smoothstep(1.25, 0.06, radialDist);
 
@@ -281,7 +317,11 @@ const FRAGMENT_SHADER_SOURCE = `
     float fresnel = 0.02 + 0.98 * pow(1.0 - cosTheta, 5.0);
 
     vec2 skySampleUv = vUv + R.xy * 0.28;
+    #ifdef MOBILE_GPU
+    float canopyShade = 0.5;
+    #else
     float canopyShade = valueNoise(skySampleUv * 2.6 + vec2(uTime * 0.008, -uTime * 0.005));
+    #endif
     vec3 darkSkyReflect = mix(
       vec3(0.04, 0.14, 0.20),
       vec3(0.18, 0.46, 0.54),
@@ -374,6 +414,13 @@ export function PondRippleCanvas({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const isMobile =
+      (typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: coarse)').matches) ||
+      window.innerWidth < 768;
+    const activeMaxRipples = isMobile ? 8 : MAX_RIPPLES;
+    const minFrameMs = isMobile ? 33 : 15.5;
+
     const gl = canvas.getContext('webgl', {
       alpha: false,
       antialias: false,
@@ -383,9 +430,10 @@ export function PondRippleCanvas({
       powerPreference: 'default',
     });
 
-    // Ring buffer of active analytical ripples (18 x vec4 pairs)
+    // Ring buffer of active analytical ripples (MAX_RIPPLES x vec4 pairs + JS birth timestamps)
     const ripplesA = new Float32Array(MAX_RIPPLES * 4);
     const ripplesB = new Float32Array(MAX_RIPPLES * 4);
+    const ripplesBirthMs = new Float32Array(activeMaxRipples);
     let rippleHead = 0;
     const simStartMs = performance.now();
 
@@ -400,19 +448,19 @@ export function PondRippleCanvas({
     ) => {
       if (staticModeRef.current) return;
       const idx = rippleHead * 4;
-      const nowSec = (performance.now() - simStartMs) * 0.001;
 
       ripplesA[idx] = normX;
       ripplesA[idx + 1] = 1.0 - normYTopDown; // Convert DOM top-down Y to WebGL bottom-up UV
-      ripplesA[idx + 2] = nowSec;
+      ripplesA[idx + 2] = 0.0; // Precomputed age populated each frame
       ripplesA[idx + 3] = amplitude;
+      ripplesBirthMs[rippleHead] = performance.now();
 
       ripplesB[idx] = speed;
       ripplesB[idx + 1] = waveNumberK;
       ripplesB[idx + 2] = decayRate;
       ripplesB[idx + 3] = packetWidth;
 
-      rippleHead = (rippleHead + 1) % MAX_RIPPLES;
+      rippleHead = (rippleHead + 1) % activeMaxRipples;
     };
 
     // Fallback ripples for Canvas 2D mode
@@ -472,9 +520,12 @@ export function PondRippleCanvas({
 
       lastInteractTime = now;
       const velStep = Math.max(-1.4, Math.min(1.4, dy / 75));
-      targetScrollVel = Math.max(-1.4, Math.min(1.4, targetScrollVel * 0.45 + velStep));
+      targetScrollVel = Math.max(
+        -1.4,
+        Math.min(1.4, targetScrollVel * 0.45 + velStep * (isMobile ? 0.55 : 1.0))
+      );
 
-      if (Math.abs(dy) > 14 && now - lastScrollRippleMs > 90) {
+      if (!isMobile && Math.abs(dy) > 14 && now - lastScrollRippleMs > 90) {
         lastScrollRippleMs = now;
         const nx = 0.2 + Math.random() * 0.6;
         const ny = dy > 0 ? 0.82 : 0.18;
@@ -490,7 +541,7 @@ export function PondRippleCanvas({
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (staticModeRef.current) return;
+      if (staticModeRef.current || e.pointerType === 'touch') return;
       const now = performance.now();
       const dx = e.clientX - lastMoveX;
       const dy = e.clientY - lastMoveY;
@@ -523,15 +574,19 @@ export function PondRippleCanvas({
       const themeAmpBoost = themeTargetRef.current > 0.5 ? 1.35 : 1.0;
 
       if (gl) {
-        // 3-stage physical splash: gravity swell, crown rebound, capillary shimmer
-        spawnRipple(nx, ny, 1.02 * themeAmpBoost, 0.125, 46.0, 0.24, 0.036);
-        const tid1 = window.setTimeout(() => {
-          spawnRipple(nx, ny, 0.52 * themeAmpBoost, 0.102, 68.0, 0.34, 0.024);
-        }, 140);
-        const tid2 = window.setTimeout(() => {
-          spawnRipple(nx, ny, 0.28 * themeAmpBoost, 0.088, 96.0, 0.44, 0.017);
-        }, 300);
-        timeouts.push(tid1, tid2);
+        if (isMobile || e.pointerType === 'touch') {
+          spawnRipple(nx, ny, 0.85 * themeAmpBoost, 0.12, 48.0, 0.30, 0.036);
+        } else {
+          // 3-stage physical splash on desktop: gravity swell, crown rebound, capillary shimmer
+          spawnRipple(nx, ny, 1.02 * themeAmpBoost, 0.125, 46.0, 0.24, 0.036);
+          const tid1 = window.setTimeout(() => {
+            spawnRipple(nx, ny, 0.52 * themeAmpBoost, 0.102, 68.0, 0.34, 0.024);
+          }, 140);
+          const tid2 = window.setTimeout(() => {
+            spawnRipple(nx, ny, 0.28 * themeAmpBoost, 0.088, 96.0, 0.44, 0.017);
+          }, 300);
+          timeouts.push(tid1, tid2);
+        }
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, true);
       }
@@ -550,7 +605,11 @@ export function PondRippleCanvas({
     // ----------------------------------------------------------------------
     if (gl) {
       const vShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SOURCE);
-      const fShader = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SOURCE);
+      const fShader = compileShader(
+        gl,
+        gl.FRAGMENT_SHADER,
+        (isMobile ? '#define MOBILE_GPU 1\n' : '') + FRAGMENT_SHADER_SOURCE
+      );
       const program = gl.createProgram();
 
       if (vShader && fShader && program) {
@@ -583,15 +642,35 @@ export function PondRippleCanvas({
 
           let needsStaticDraw = true;
           let wasStatic = staticModeRef.current;
+          let lastWinW = window.innerWidth;
+          let lastWinH = window.innerHeight;
+          let resizeTimer = 0;
 
-          const handleResize = () => {
-            canvas.width = Math.min(960, Math.max(320, Math.round(window.innerWidth * 0.62)));
-            canvas.height = Math.min(600, Math.max(240, Math.round(window.innerHeight * 0.62)));
+          const applyCanvasSize = (force: boolean) => {
+            const winW = window.innerWidth;
+            const winH = window.innerHeight;
+            if (!force && isMobile && winW === lastWinW && Math.abs(winH - lastWinH) < 140) {
+              return;
+            }
+            lastWinW = winW;
+            lastWinH = winH;
+            if (isMobile) {
+              canvas.width = Math.min(260, Math.max(180, Math.round(winW * 0.42)));
+              canvas.height = Math.min(460, Math.max(260, Math.round(winH * 0.42)));
+            } else {
+              canvas.width = Math.min(960, Math.max(320, Math.round(winW * 0.62)));
+              canvas.height = Math.min(600, Math.max(240, Math.round(winH * 0.62)));
+            }
             gl.viewport(0, 0, canvas.width, canvas.height);
             needsStaticDraw = true;
           };
 
-          handleResize();
+          const handleResize = () => {
+            window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(() => applyCanvasSize(false), 150);
+          };
+
+          applyCanvasSize(true);
           window.addEventListener('resize', handleResize);
 
           // Gentle opening droplet if motion is allowed
@@ -600,12 +679,19 @@ export function PondRippleCanvas({
           }
 
           let lastAmbientTime = performance.now();
+          let lastDrawMs = 0;
 
           const renderWebGL = (now: number) => {
             if (isDisposed) return;
 
             if (!document.hidden) {
               const isStatic = staticModeRef.current;
+              if (now - lastDrawMs < minFrameMs && !(isStatic && needsStaticDraw)) {
+                rafId = requestAnimationFrame(renderWebGL);
+                return;
+              }
+              lastDrawMs = now;
+
               const targetTheme = themeTargetRef.current;
               const themeSettled = Math.abs(targetTheme - currentThemeVal) < 0.002;
               const scrollSettled = Math.abs(targetScrollOffset - currentScrollOffset) < 0.002;
@@ -643,8 +729,21 @@ export function PondRippleCanvas({
                   spawnRipple(rx, ry, 0.54 * themeAmpBoost, 0.10, 56.0, 0.30, 0.028);
                 }
 
+                // Precompute ripple ages in JS so mediump mobile GLSL stays drift-free
+                for (let i = 0; i < activeMaxRipples; i++) {
+                  const idx = i * 4;
+                  const amp = ripplesA[idx + 3];
+                  if (amp <= 0.001) continue;
+                  const age = (now - ripplesBirthMs[i]) * 0.001;
+                  if (age > 7.5) {
+                    ripplesA[idx + 3] = 0.0;
+                  } else {
+                    ripplesA[idx + 2] = age;
+                  }
+                }
+
                 gl.uniform2f(uResolution, canvas.width, canvas.height);
-                gl.uniform1f(uTime, (now - simStartMs) * 0.001);
+                gl.uniform1f(uTime, ((now - simStartMs) * 0.001) % 628.3185);
                 gl.uniform1f(uTheme, currentThemeVal);
                 if (uScrollOffset) gl.uniform1f(uScrollOffset, currentScrollOffset);
                 if (uScrollVel) gl.uniform1f(uScrollVel, currentScrollVel);
@@ -664,6 +763,7 @@ export function PondRippleCanvas({
           return () => {
             isDisposed = true;
             cancelAnimationFrame(rafId);
+            window.clearTimeout(resizeTimer);
             timeouts.forEach(clearTimeout);
             window.removeEventListener('resize', handleResize);
             window.removeEventListener('pointermove', onPointerMove);
@@ -782,6 +882,7 @@ export function PondRippleCanvas({
       ref={canvasRef}
       aria-hidden="true"
       className="fixed inset-0 z-0 h-full w-full pointer-events-none select-none"
+      style={{ transform: 'translateZ(0)' }}
     />
   );
 }

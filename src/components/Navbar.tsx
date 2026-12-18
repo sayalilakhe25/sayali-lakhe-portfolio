@@ -117,7 +117,7 @@ export function Navbar({
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div
-          className="lg:hidden border-b border-[var(--border-hairline)] px-4 py-4 backdrop-blur-lg"
+          className="lg:hidden border-b border-[var(--border-hairline)] px-4 py-4"
           style={{ backgroundColor: 'var(--bg-surface-solid)' }}
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">

@@ -227,6 +227,16 @@
   box-shadow: var(--box-glow), var(--shadow-card);
 }
 
+@media (max-width: 767px) {
+  :root,
+  [data-theme="dark"] {
+    --shadow-card: 0 6px 18px -8px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="light"] {
+    --shadow-card: 0 6px 18px -8px rgba(7, 30, 38, 0.14);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
