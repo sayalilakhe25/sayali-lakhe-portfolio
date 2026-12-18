@@ -25,7 +25,7 @@ export function ExperienceSection({
   return (
     <section
       id="experience"
-      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 scroll-mt-16"
+      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 scroll-mt-20"
     >
       <div className="mx-auto max-w-[1360px]">
         <Reveal>
