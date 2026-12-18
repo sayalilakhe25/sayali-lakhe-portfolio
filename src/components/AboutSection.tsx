@@ -1,4 +1,4 @@
-import { Trophy, Code2, Cpu, GraduationCap } from 'lucide-react';
+import { Trophy, Code2, Cpu, GraduationCap, MapPin } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { Reveal } from './Reveal';
 import { SectionHeader } from './SectionHeader';
@@ -30,6 +30,12 @@ const HIGHLIGHTS = [
   },
 ];
 
+const QUICK_STATS = [
+  { value: '07', label: 'Hackathons' },
+  { value: '04', label: 'Projects & Roles' },
+  { value: '04', label: 'Certificates' },
+];
+
 export function AboutSection() {
   return (
     <section id="about" className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 scroll-mt-20">
@@ -43,49 +49,86 @@ export function AboutSection() {
           />
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <Reveal className="lg:col-span-7 pond-panel rounded-2xl p-6 sm:p-8">
-            <p className="font-display text-xl sm:text-2xl font-medium leading-snug text-[var(--text-primary)]">
-              {PROFILE.aboutLead}
-            </p>
-            <p className="mt-5 text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
-              {PROFILE.aboutDetails}
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-stretch">
+          <Reveal className="lg:col-span-7 flex">
+            <div className="pond-panel relative overflow-hidden w-full h-full rounded-2xl p-7 sm:p-9 flex flex-col justify-between">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[var(--accent-water)]/60 to-transparent"
+              />
 
-            <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-5">
-              <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                Focus:
-              </span>
-              {['Problem Solving', 'Applied AI', 'Core Java', 'UI/UX'].map(
-                (pillar) => (
-                  <span
-                    key={pillar}
-                    className="rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-3 py-1 font-mono-tech text-[11px] text-[var(--accent-water)]"
-                  >
-                    {pillar}
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-5 border-b border-[var(--border-hairline)]">
+                  <span className="inline-flex items-center gap-1.5 font-mono-tech text-xs text-[var(--text-secondary)]">
+                    <MapPin className="h-3.5 w-3.5 text-[var(--accent-water)]" />
+                    {PROFILE.location}
                   </span>
-                )
-              )}
+                  <span className="rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-3 py-1 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--accent-water)]">
+                    B.E. 2024 – 2028
+                  </span>
+                </div>
+
+                <p className="mt-5 font-display text-xl sm:text-[26px] font-semibold leading-snug text-[var(--text-primary)]">
+                  {PROFILE.aboutLead}
+                </p>
+                <p className="mt-4 text-sm sm:text-[15.5px] leading-relaxed text-[var(--text-secondary)]">
+                  {PROFILE.aboutDetails}
+                </p>
+              </div>
+
+              <div>
+                <div className="mt-7 grid grid-cols-3 gap-3">
+                  {QUICK_STATS.map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)]/60 px-4 py-3 transition-colors hover:border-[var(--border-strong)]"
+                    >
+                      <span className="block font-display text-2xl sm:text-3xl font-bold text-[var(--accent-water)]">
+                        {stat.value}
+                      </span>
+                      <span className="mt-0.5 block font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                        {stat.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[var(--border-hairline)] pt-5">
+                  <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                    Focus:
+                  </span>
+                  {['Problem Solving', 'Applied AI', 'Core Java', 'UI/UX'].map(
+                    (pillar) => (
+                      <span
+                        key={pillar}
+                        className="rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-3 py-1 font-mono-tech text-[11px] text-[var(--accent-water)] transition-colors hover:border-[var(--accent-water)] hover:text-[var(--text-primary)]"
+                      >
+                        {pillar}
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
             </div>
           </Reveal>
 
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 h-full">
             {HIGHLIGHTS.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <Reveal key={item.label} delayMs={idx * 70}>
-                  <div className="pond-panel rounded-2xl p-4 sm:p-5 flex items-start gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--accent-water)]">
-                      <Icon className="h-4.5 w-4.5" />
+                <Reveal key={item.label} delayMs={idx * 70} className="h-full">
+                  <div className="pond-panel group h-full rounded-2xl p-4 sm:p-5 flex items-center gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--bg-surface-hover)]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--accent-water)] transition-all duration-200 group-hover:border-[var(--accent-water)] group-hover:shadow-[0_0_16px_-4px_rgba(79,209,197,0.45)]">
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <div>
-                      <p className="font-mono-tech text-[10px] uppercase tracking-[0.15em] text-[var(--text-muted)]">
+                    <div className="min-w-0">
+                      <p className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--accent-water)]/85">
                         {item.label}
                       </p>
-                      <h3 className="mt-0.5 font-display text-base font-semibold text-[var(--text-primary)]">
+                      <h3 className="mt-0.5 font-display text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-water)] transition-colors">
                         {item.value}
                       </h3>
-                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                         {item.detail}
                       </p>
                     </div>
