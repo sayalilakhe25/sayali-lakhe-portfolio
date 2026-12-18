@@ -229,7 +229,7 @@ export function PondRippleCanvas({
         radius: isClick ? 6 : 4,
         maxRadius: isClick ? 210 : 92,
         alpha: isClick ? 0.34 : 0.14,
-        speed: isClick ? 2.3 : 1.45,
+        speed: isClick ? 0.85 : 0.55,
         lineWidth: isClick ? 1.6 : 1.0,
       });
       if (isClick) {
@@ -239,7 +239,7 @@ export function PondRippleCanvas({
           radius: 1,
           maxRadius: 140,
           alpha: 0.22,
-          speed: 1.75,
+          speed: 0.65,
           lineWidth: 1.1,
         });
       }
@@ -258,7 +258,7 @@ export function PondRippleCanvas({
       const dx = e.clientX - lastMoveX;
       const dy = e.clientY - lastMoveY;
       const dist = Math.hypot(dx, dy);
-      if (dist < 14) return;
+      if (dist < 18) return;
 
       lastMoveX = e.clientX;
       lastMoveY = e.clientY;
@@ -266,10 +266,10 @@ export function PondRippleCanvas({
 
       const nx = e.clientX / Math.max(window.innerWidth, 1);
       const ny = e.clientY / Math.max(window.innerHeight, 1);
-      const velScale = Math.min(1.35, Math.max(0.55, dist / 34));
+      const velScale = Math.min(1.25, Math.max(0.5, dist / 38));
 
       if (gl) {
-        addDroplet(nx, ny, 2.2, 0.26 * velScale);
+        addDroplet(nx, ny, 2.3, 0.20 * velScale);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, false);
       }
@@ -284,11 +284,11 @@ export function PondRippleCanvas({
 
       if (gl) {
         // Primary pebble drop
-        addDroplet(nx, ny, 3.8, 0.95);
+        addDroplet(nx, ny, 3.8, 0.9);
         // Subtle rebound harmonic droplet for layered concentric wave realism
         const tid = window.setTimeout(() => {
-          addDroplet(nx, ny, 2.3, -0.45);
-        }, 145);
+          addDroplet(nx, ny, 2.3, -0.42);
+        }, 260);
         timeouts.push(tid);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, true);
@@ -357,18 +357,22 @@ export function PondRippleCanvas({
 
           // Gentle opening ripple on load if motion is allowed
           if (!staticModeRef.current) {
-            addDroplet(0.68, 0.42, 3.6, 0.72);
+            addDroplet(0.68, 0.42, 3.6, 0.65);
             const openTid = window.setTimeout(() => {
-              addDroplet(0.68, 0.42, 2.2, -0.32);
-            }, 160);
+              addDroplet(0.68, 0.42, 2.2, -0.3);
+            }, 280);
             timeouts.push(openTid);
           }
 
           let startTime = performance.now();
-          let lastAmbientTime = performance.now();
+          let lastFrameTime = startTime;
+          let accumulator = 0;
+          let lastAmbientTime = startTime;
+          const FIXED_STEP_MS = 1000 / 50;
 
           const stepSimulation = () => {
-            const damping = 0.986;
+            const c2 = 0.095;
+            const damping = 0.991;
             const w = simW;
             const h = simH;
 
@@ -376,11 +380,9 @@ export function PondRippleCanvas({
               const row = y * w;
               for (let x = 1; x < w - 1; x++) {
                 const idx = row + x;
-                const val =
-                  ((curr[idx - 1] + curr[idx + 1] + curr[idx - w] + curr[idx + w]) * 0.5 -
-                    prev[idx]) *
-                  damping;
-                next[idx] = val;
+                const laplacian =
+                  curr[idx - 1] + curr[idx + 1] + curr[idx - w] + curr[idx + w] - 4 * curr[idx];
+                next[idx] = (2 * curr[idx] - prev[idx] + c2 * laplacian) * damping;
               }
             }
 
@@ -389,8 +391,11 @@ export function PondRippleCanvas({
             prev = curr;
             curr = next;
             next = temp;
+          };
 
-            // Pack normals & height into RGBA texture
+          const packWaveTexture = () => {
+            const w = simW;
+            const h = simH;
             for (let y = 0; y < h; y++) {
               const row = y * w;
               const ym = y > 0 ? y - 1 : 0;
@@ -416,6 +421,9 @@ export function PondRippleCanvas({
           const renderWebGL = (now: number) => {
             if (isDisposed) return;
 
+            const deltaMs = Math.min(now - lastFrameTime, 60);
+            lastFrameTime = now;
+
             if (!document.hidden) {
               const isStatic = staticModeRef.current;
 
@@ -425,6 +433,7 @@ export function PondRippleCanvas({
               if (isStatic) {
                 curr.fill(0);
                 prev.fill(0);
+                accumulator = 0;
                 for (let i = 0; i < simW * simH; i++) {
                   const p = i * 4;
                   texData[p] = 128;
@@ -434,13 +443,23 @@ export function PondRippleCanvas({
                 }
               } else {
                 // Subtle ambient pond drop when user is idle
-                if (now - lastInteractTime > 4800 && now - lastAmbientTime > 4600) {
+                if (now - lastInteractTime > 7500 && now - lastAmbientTime > 7500) {
                   lastAmbientTime = now;
                   const rx = 0.22 + Math.random() * 0.62;
                   const ry = 0.2 + Math.random() * 0.58;
-                  addDroplet(rx, ry, 2.8, 0.45);
+                  addDroplet(rx, ry, 2.8, 0.36);
                 }
-                stepSimulation();
+
+                accumulator += deltaMs;
+                let steps = 0;
+                while (accumulator >= FIXED_STEP_MS && steps < 2) {
+                  stepSimulation();
+                  accumulator -= FIXED_STEP_MS;
+                  steps++;
+                }
+                if (steps > 0) {
+                  packWaveTexture();
+                }
               }
 
               gl.bindTexture(gl.TEXTURE_2D, waveTex);
@@ -457,7 +476,7 @@ export function PondRippleCanvas({
               );
 
               gl.uniform2f(uResolution, canvas.width, canvas.height);
-              gl.uniform1f(uTime, isStatic ? 0 : (now - startTime) * 0.001);
+              gl.uniform1f(uTime, isStatic ? 0 : (now - startTime) * 0.00038);
               gl.uniform1f(uTheme, currentThemeVal);
               gl.drawArrays(gl.TRIANGLES, 0, 6);
             }
