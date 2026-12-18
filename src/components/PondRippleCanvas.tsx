@@ -135,11 +135,11 @@ const FRAGMENT_SHADER_SOURCE = `
 
     // Whisper-soft organic capillary ripples blended with real wave simulation
     vec2 micro = microWaveSlope(aspectUv, uTime);
-    vec3 normal = normalize(vec3(slope * 3.1 + micro * 0.032, 1.0));
+    vec3 normal = normalize(vec3(slope * 1.9 + micro * 0.014, 1.0));
 
     // Snell refraction with subtle RGB chromatic dispersion across wave slopes
-    vec2 refractOffset = normal.xy * 0.045;
-    vec2 disp = normal.xy * 0.0028;
+    vec2 refractOffset = normal.xy * 0.022;
+    vec2 disp = normal.xy * 0.0012;
 
     vec2 uvR = vUv + refractOffset + disp;
     vec2 uvG = vUv + refractOffset;
@@ -168,7 +168,7 @@ const FRAGMENT_SHADER_SOURCE = `
     vec3 darkCausticTint  = vec3(0.18, 0.64, 0.66);
     vec3 lightCausticTint = vec3(0.06, 0.56, 0.58);
     vec3 causticColor = mix(darkCausticTint, lightCausticTint, uTheme);
-    bedColor += causticColor * causticPower * waveFocus * causticMask * mix(0.075, 0.055, uTheme);
+    bedColor += causticColor * causticPower * waveFocus * causticMask * mix(0.042, 0.032, uTheme);
 
     // Schlick Fresnel reflection of soft sky / canopy overhead
     float cosTheta = clamp(normal.z, 0.0, 1.0);
@@ -178,7 +178,7 @@ const FRAGMENT_SHADER_SOURCE = `
     vec3 lightSkyReflect = mix(vec3(0.84, 0.93, 0.95), vec3(0.98, 1.0, 1.0), smoothstep(0.0, 1.0, vUv.y));
     vec3 skyReflect = mix(darkSkyReflect, lightSkyReflect, uTheme);
 
-    vec3 waterColor = mix(bedColor, skyReflect, clamp(fresnel * mix(0.75, 0.55, uTheme), 0.0, 0.65));
+    vec3 waterColor = mix(bedColor, skyReflect, clamp(fresnel * mix(0.48, 0.36, uTheme), 0.0, 0.42));
 
     // Dual-lobe liquid specular: tight crisp water glint + soft broad surface sheen
     vec3 lightDir1 = normalize(vec3(-0.34, 0.46, 0.82));
@@ -196,13 +196,13 @@ const FRAGMENT_SHADER_SOURCE = `
     vec3 lightGlintColor = vec3(1.0, 1.0, 1.0);
     vec3 glintColor = mix(darkGlintColor, lightGlintColor, uTheme);
 
-    waterColor += glintColor * tightGlint * (0.16 + waveEnergy * 0.95);
+    waterColor += glintColor * tightGlint * (0.08 + waveEnergy * 0.45);
     waterColor += mix(vec3(0.22, 0.68, 0.78), vec3(0.94, 0.99, 1.0), uTheme)
-                * broadSheen * (0.04 + waveEnergy * 0.24);
+                * broadSheen * (0.025 + waveEnergy * 0.12);
 
     // Subtle crest/trough depth shading for physical wave volume
-    waterColor += vec3(0.14, 0.46, 0.50) * max(height, 0.0) * mix(0.12, 0.06, uTheme);
-    waterColor -= vec3(0.025, 0.055, 0.075) * max(-height, 0.0) * mix(0.16, 0.08, uTheme);
+    waterColor += vec3(0.14, 0.46, 0.50) * max(height, 0.0) * mix(0.07, 0.035, uTheme);
+    waterColor -= vec3(0.025, 0.055, 0.075) * max(-height, 0.0) * mix(0.09, 0.045, uTheme);
 
     gl_FragColor = vec4(clamp(waterColor, 0.0, 1.0), 1.0);
   }
@@ -314,8 +314,8 @@ export function PondRippleCanvas({
         y: clientY,
         radius: isClick ? 6 : 4,
         maxRadius: isClick ? 220 : 96,
-        alpha: isClick ? 0.3 : 0.12,
-        speed: isClick ? 0.36 : 0.22,
+        alpha: isClick ? 0.18 : 0.08,
+        speed: isClick ? 0.18 : 0.11,
         lineWidth: isClick ? 1.5 : 0.95,
       });
       if (isClick) {
@@ -324,8 +324,8 @@ export function PondRippleCanvas({
           y: clientY,
           radius: 1,
           maxRadius: 150,
-          alpha: 0.2,
-          speed: 0.28,
+          alpha: 0.12,
+          speed: 0.14,
           lineWidth: 1.05,
         });
       }
@@ -344,7 +344,7 @@ export function PondRippleCanvas({
       const dx = e.clientX - lastMoveX;
       const dy = e.clientY - lastMoveY;
       const dist = Math.hypot(dx, dy);
-      if (dist < 16) return;
+      if (dist < 28) return;
 
       lastMoveX = e.clientX;
       lastMoveY = e.clientY;
@@ -352,10 +352,10 @@ export function PondRippleCanvas({
 
       const nx = e.clientX / Math.max(window.innerWidth, 1);
       const ny = e.clientY / Math.max(window.innerHeight, 1);
-      const velScale = Math.min(1.25, Math.max(0.5, dist / 38));
+      const velScale = Math.min(1.1, Math.max(0.45, dist / 48));
 
       if (gl) {
-        addDroplet(nx, ny, 3.4, 0.16 * velScale);
+        addDroplet(nx, ny, 3.4, 0.065 * velScale);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, false);
       }
@@ -370,11 +370,11 @@ export function PondRippleCanvas({
 
       if (gl) {
         // Primary pebble drop
-        addDroplet(nx, ny, 5.6, 0.88);
+        addDroplet(nx, ny, 5.2, 0.42);
         // Delayed concentric harmonic rebound droplet
         const tid = window.setTimeout(() => {
-          addDroplet(nx, ny, 3.4, -0.4);
-        }, 460);
+          addDroplet(nx, ny, 3.0, -0.18);
+        }, 650);
         timeouts.push(tid);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, true);
@@ -443,10 +443,10 @@ export function PondRippleCanvas({
 
           // Gentle opening ripple on load if motion is allowed
           if (!staticModeRef.current) {
-            addDroplet(0.68, 0.42, 5.4, 0.62);
+            addDroplet(0.68, 0.42, 5.0, 0.32);
             const openTid = window.setTimeout(() => {
-              addDroplet(0.68, 0.42, 3.2, -0.28);
-            }, 480);
+              addDroplet(0.68, 0.42, 3.0, -0.14);
+            }, 680);
             timeouts.push(openTid);
           }
 
@@ -458,8 +458,8 @@ export function PondRippleCanvas({
 
           // 9-point isotropic Laplacian wave equation for perfectly round slow ripples
           const stepSimulation = () => {
-            const c2 = 0.024;
-            const damping = 0.9952;
+            const c2 = 0.0045;
+            const damping = 0.989;
             const w = simW;
             const h = simH;
 
@@ -551,11 +551,11 @@ export function PondRippleCanvas({
                 }
               } else {
                 // Subtle ambient pond drop when user is idle
-                if (now - lastInteractTime > 11500 && now - lastAmbientTime > 11500) {
+                if (now - lastInteractTime > 16000 && now - lastAmbientTime > 16000) {
                   lastAmbientTime = now;
                   const rx = 0.22 + Math.random() * 0.62;
                   const ry = 0.2 + Math.random() * 0.58;
-                  addDroplet(rx, ry, 4.2, 0.3);
+                  addDroplet(rx, ry, 4.2, 0.15);
                 }
 
                 accumulator += deltaMs;
@@ -584,7 +584,7 @@ export function PondRippleCanvas({
               );
 
               gl.uniform2f(uResolution, canvas.width, canvas.height);
-              gl.uniform1f(uTime, isStatic ? 0 : (now - startTime) * 0.00024);
+              gl.uniform1f(uTime, isStatic ? 0 : (now - startTime) * 0.00009);
               gl.uniform1f(uTheme, currentThemeVal);
               gl.drawArrays(gl.TRIANGLES, 0, 6);
             }
