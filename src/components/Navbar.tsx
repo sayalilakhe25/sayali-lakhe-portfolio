@@ -29,17 +29,14 @@ export function Navbar({
       className="fixed top-0 inset-x-0 z-40 h-16 border-b border-[var(--border-hairline)] backdrop-blur-md transition-colors duration-300"
       style={{ backgroundColor: 'var(--nav-bg)' }}
     >
-      <div className="mx-auto flex h-full max-w-[1360px] items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
         {/* Left Brand */}
         <a
           href="#hero"
-          className="group flex items-center gap-2.5 focus:outline-none"
+          className="group flex items-center focus:outline-none"
           aria-label="Sayali Lakhe — Back to top"
         >
-          <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] font-display text-xs font-semibold tracking-wider text-[var(--accent-water)] transition-transform duration-300 group-hover:scale-105">
-            {PROFILE.initials}
-          </span>
-          <span className="font-mono-tech text-xs font-medium tracking-[0.18em] uppercase text-[var(--text-primary)]">
+          <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent-water)]">
             {PROFILE.name}
           </span>
         </a>
