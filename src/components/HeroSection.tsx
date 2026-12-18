@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Briefcase, Award, ChevronDown, Mail, Linkedin, Github, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Briefcase, Award, ChevronDown, Mail, Linkedin, Github } from 'lucide-react';
 import {
   CERTIFICATIONS,
   EXPERIENCES,
@@ -26,9 +26,9 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="relative min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-6 px-4 sm:px-6 lg:px-8 xl:px-10"
+      className="relative min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-6 px-4 sm:px-6 lg:px-10"
     >
-      <div className="my-auto mx-auto w-full max-w-[1600px]">
+      <div className="my-auto mx-auto w-full max-w-[1440px]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-12 items-center">
           {/* LEFT COLUMN: Identity, Introduction & Primary Actions */}
           <div className="lg:col-span-5 flex flex-col items-start">
@@ -52,12 +52,12 @@ export function HeroSection({
             <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-[5.25rem] 2xl:text-[5.75rem] font-bold tracking-tight leading-[0.98] text-[var(--text-primary)]">
               {PROFILE.name}
             </h1>
-            <p className="mt-3.5 font-display text-xl sm:text-2xl xl:text-[1.55rem] font-medium leading-snug text-[var(--accent-water)]">
+            <p className="mt-3 font-display text-lg sm:text-xl xl:text-[1.35rem] font-medium leading-snug text-[var(--accent-water)]">
               {PROFILE.title}
             </p>
 
             {/* Concise Introduction */}
-            <p className="mt-4 max-w-xl text-base sm:text-[17px] xl:text-lg leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-4 max-w-lg text-base sm:text-[17px] leading-relaxed text-[var(--text-secondary)] [text-wrap:balance]">
               {PROFILE.intro}
             </p>
 
@@ -127,12 +127,6 @@ export function HeroSection({
                 </a>
               </div>
             </div>
-
-            {/* Subtle Pond Interaction Hint */}
-            <p className="mt-5 inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.14em] text-[var(--text-muted)]">
-              <Sparkles className="h-4 w-4 text-[var(--accent-water)]" />
-              Move or click anywhere to ripple the water
-            </p>
           </div>
 
           {/* RIGHT COLUMN: Prominent EXPERIENCE + CERTIFICATIONS Cards (Side-by-Side on md+) */}

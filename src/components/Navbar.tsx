@@ -33,10 +33,10 @@ export function Navbar({
         {/* Left Brand */}
         <a
           href="#hero"
-          className="group flex items-center focus:outline-none"
+          className="group shrink-0 flex items-center focus:outline-none"
           aria-label="Sayali Lakhe — Back to top"
         >
-          <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent-water)]">
+          <span className="font-display text-2xl sm:text-3xl lg:text-[2rem] font-bold tracking-tight leading-none whitespace-nowrap text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent-water)]">
             {PROFILE.name}
           </span>
         </a>

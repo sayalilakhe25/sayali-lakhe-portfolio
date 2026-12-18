@@ -126,9 +126,9 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 scroll-mt-20"
+      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-10 scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1360px]">
+      <div className="mx-auto max-w-[1440px]">
         <Reveal>
           <SectionHeader
             index="07"

@@ -25,9 +25,9 @@ export function ExperienceSection({
   return (
     <section
       id="experience"
-      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 scroll-mt-20"
+      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-10 scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1360px]">
+      <div className="mx-auto max-w-[1440px]">
         <Reveal>
           <SectionHeader
             index="02"
@@ -63,7 +63,7 @@ export function ExperienceSection({
                   />
 
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-2.5 py-0.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--accent-water)]">
                           {exp.type}
