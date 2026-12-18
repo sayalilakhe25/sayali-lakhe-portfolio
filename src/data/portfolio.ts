@@ -56,6 +56,7 @@ export const PROFILE = {
   linkedin: 'https://www.linkedin.com/in/sayali-lakhe',
   github: 'https://github.com/sayalilakhe25',
   location: 'Pune, India · SPPU',
+  web3formsKey: '',
 };
 
 export const HERO_METRICS = [

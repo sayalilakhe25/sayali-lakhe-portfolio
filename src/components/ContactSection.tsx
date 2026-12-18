@@ -26,7 +26,13 @@ export function ContactSection() {
   const [error, setError] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sentSuccess, setSentSuccess] = useState(false);
-  const [fallbackNotice, setFallbackNotice] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<'opened' | 'blocked' | 'fallback' | null>(
+    null
+  );
+
+  const web3formsKey =
+    (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)?.trim() ||
+    PROFILE.web3formsKey.trim();
 
   const copyValue = async (text: string, field: 'email' | 'phone' | 'draft') => {
     try {
@@ -68,7 +74,7 @@ export function ContactSection() {
     e.preventDefault();
     setError('');
     setSentSuccess(false);
-    setFallbackNotice(false);
+    setDraftStatus(null);
 
     if (!name.trim() || !senderEmail.trim() || !message.trim()) {
       setError('Please fill in your name, email address, and message.');
@@ -81,41 +87,51 @@ export function ContactSection() {
       return;
     }
 
+    if (!web3formsKey) {
+      const popup = window.open(buildGmailHref(), '_blank', 'noopener,noreferrer');
+      setDraftStatus(popup ? 'opened' : 'blocked');
+      return;
+    }
+
     setIsSending(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 6000);
+
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
+          access_key: web3formsKey,
           name: name.trim(),
           email: senderEmail.trim(),
-          _replyto: senderEmail.trim(),
-          _subject: subject.trim() || `Portfolio message from ${name.trim()}`,
+          subject: subject.trim() || `Portfolio message from ${name.trim()}`,
           message: message.trim(),
-          _template: 'table',
-          _captcha: 'false',
+          from_name: 'Sayali Lakhe Portfolio',
         }),
       });
 
       const data = (await res.json().catch(() => null)) as
-        | { success?: string | boolean }
+        | { success?: boolean }
         | null;
 
-      if (res.ok && data?.success !== 'false' && data?.success !== false) {
+      if (res.ok && data?.success === true) {
         setSentSuccess(true);
         setName('');
         setSenderEmail('');
         setSubject('');
         setMessage('');
       } else {
-        setFallbackNotice(true);
+        setDraftStatus('fallback');
       }
     } catch {
-      setFallbackNotice(true);
+      setDraftStatus('fallback');
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSending(false);
     }
   };
@@ -357,13 +373,17 @@ export function ContactSection() {
                   </div>
                 )}
 
-                {fallbackNotice && (
+                {draftStatus && (
                   <div
                     role="status"
                     className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--pill-border)] bg-[var(--pill-bg)] px-4 py-3 text-xs text-[var(--accent-water)]"
                   >
                     <span>
-                      Direct send was blocked by your network. Send directly via Gmail or your mail app:
+                      {draftStatus === 'opened'
+                        ? `Gmail compose opened for ${PROFILE.email} — click Send in Gmail to deliver, or use another option:`
+                        : draftStatus === 'blocked'
+                          ? `Ready to send to ${PROFILE.email} — click Gmail, Mail App, or Copy Message below:`
+                          : `Quick send took too long — send directly to ${PROFILE.email} via Gmail or your mail app:`}
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
                       <a
@@ -392,13 +412,28 @@ export function ContactSection() {
                       >
                         {copiedField === 'draft' ? 'Copied' : 'Copy Message'}
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setName('');
+                          setSenderEmail('');
+                          setSubject('');
+                          setMessage('');
+                          setDraftStatus(null);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] px-2.5 py-1 font-mono-tech text-[10px] uppercase hover:bg-[var(--bg-surface-hover)]"
+                      >
+                        Clear
+                      </button>
                     </div>
                   </div>
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-hairline)]">
                   <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                    Sends directly to {PROFILE.email}
+                    {web3formsKey
+                      ? `Sends directly to ${PROFILE.email}`
+                      : `Instant send via Gmail or Mail to ${PROFILE.email}`}
                   </span>
                   <button
                     type="submit"
