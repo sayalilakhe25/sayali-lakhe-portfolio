@@ -13,7 +13,7 @@ Personal developer portfolio showcasing work, projects, internships, certificati
 - **Skills** — Core programming languages, engineering & design tools, and AI workflow tools.
 - **Certifications & Education** — Verified credentials from IBM SkillsBuild, AWS Educate, Coursera, Cisco, and academic history.
 - **Contact** — Direct email, phone, social links, and an interactive contact form with instant Gmail/Mail delivery (plus optional Web3Forms key support via `PROFILE.web3formsKey` or `VITE_WEB3FORMS_KEY`).
-- **Interactive Pond Surface** — Real-time WebGL water simulation (`PondRippleCanvas.tsx`) with multi-octave Stokes swells, dispersive concentric splash rings, Voronoi underwater caustics, and Dark/Light themes.
+- **Interactive Pond Surface & Fast Navigation** — Real-time WebGL water simulation (`PondRippleCanvas.tsx`) with multi-octave Stokes swells, dispersive concentric splash rings, loop-free interference caustics, adaptive desktop (60 FPS) & mobile (`MOBILE_GPU` 30 FPS) rendering, Dark/Light themes, and fast eased top-to-bottom / bottom-to-top section scrolling (`src/utils/fastScroll.ts`).
 
 ## Tech Stack
 
