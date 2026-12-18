@@ -20,8 +20,8 @@ export function SkillsSection() {
           <SectionHeader
             index="04"
             eyebrow="Skills & Tools"
-            title="Technical stack & workflow."
-            subtitle="Core software engineering skills, development environments, and modern AI coding assistants."
+            title="Skills & tools I use."
+            subtitle="Languages, tools, and AI coding assistants I work with every day."
           />
         </Reveal>
 

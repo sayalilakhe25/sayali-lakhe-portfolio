@@ -32,8 +32,8 @@ export function ExperienceSection({
           <SectionHeader
             index="02"
             eyebrow="Experience"
-            title="Professional timeline & delivery."
-            subtitle="Client launches, virtual AI internships, freelance software engineering, and Core Java incubation work."
+            title="Where I've worked."
+            subtitle="Client websites, my Cisco virtual internship, freelance projects, and Java work at college."
           />
         </Reveal>
 

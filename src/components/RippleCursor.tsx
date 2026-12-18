@@ -7,7 +7,7 @@ interface RippleCursorProps {
 const INTERACTIVE_SELECTOR = 'a, button, [role="button"], [role="tab"], label';
 const TEXT_INPUT_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
 const RING_RADIUS = 17; // half of 34px
-const PULSE_DURATION_MS = 550;
+const PULSE_DURATION_MS = 420;
 
 export function RippleCursor({ enabled }: RippleCursorProps) {
   const ringRef = useRef<HTMLDivElement | null>(null);
@@ -119,9 +119,9 @@ export function RippleCursor({ enabled }: RippleCursorProps) {
       lastTimeMs = nowMs;
 
       // Frame-rate-independent exponential smoothing
-      const posFactor = 1 - Math.exp(-12 * dtSec);
-      const scaleFactor = 1 - Math.exp(-14 * dtSec);
-      const opacityFactor = 1 - Math.exp(-16 * dtSec);
+      const posFactor = 1 - Math.exp(-24 * dtSec);
+      const scaleFactor = 1 - Math.exp(-20 * dtSec);
+      const opacityFactor = 1 - Math.exp(-22 * dtSec);
 
       ringX += (targetX - ringX) * posFactor;
       ringY += (targetY - ringY) * posFactor;

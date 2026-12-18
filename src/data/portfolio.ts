@@ -44,7 +44,7 @@ export const PROFILE = {
   title: 'Computer Engineering Student | AI Developer',
   shortTitle: 'Computer Engineering & AI Developer',
   intro:
-    'Building responsive web apps, clean Java software, and practical AI workflows.',
+    'I build responsive websites, Java apps, and practical AI projects.',
   aboutLead:
     "I'm a Computer Engineering student at Savitribai Phule Pune University (2024–2028) who enjoys building real web apps, Java projects, and useful AI tools.",
   aboutDetails:
@@ -71,11 +71,11 @@ export const EXPERIENCES: ExperienceItem[] = [
     organization: 'Little Scholar Preschool Website',
     date: '2026',
     type: 'Client Project',
-    heroSummary: 'Responsive client website built & launched live with Google Maps.',
+    heroSummary: 'Mobile-friendly preschool website built and launched live with Google Maps.',
     bullets: [
-      'Built a phone-responsive website for a preschool client using HTML, CSS, JavaScript, and Bootstrap, ensuring smooth performance across mobile, tablet, and laptop displays.',
-      'Designed a user-friendly interface with intuitive navigation and Google Maps integration to help visitors easily explore locations.',
-      'Launched the website live for public access, delivering a complete end-to-end solution.',
+      'Built a responsive website for Little Scholar Preschool with HTML, CSS, JavaScript, and Bootstrap that works smoothly on phones, tablets, and laptops.',
+      'Added clear navigation and embedded Google Maps so parents can find the campus easily.',
+      'Handled the build from layout to live launch.',
     ],
     tech: ['HTML', 'CSS', 'JavaScript', 'Bootstrap', 'Google Maps'],
   },
@@ -85,10 +85,10 @@ export const EXPERIENCES: ExperienceItem[] = [
     organization: 'Cisco',
     date: 'June–August 2026',
     type: 'Virtual Internship',
-    heroSummary: 'Artificial Intelligence basics & enterprise-aligned applied workflows.',
+    heroSummary: 'Hands-on virtual internship covering AI basics and real-world use cases.',
     bullets: [
-      'Focused on Artificial Intelligence fundamentals and applied real-world workflows.',
-      'Built strong familiarity with enterprise-aligned AI concepts, tools, and problem-solving workflows through established modules and hands-on activities.',
+      'Worked through AI fundamentals and practical case studies during the virtual internship.',
+      'Practiced solving real-world problems with modern AI tools and guided hands-on modules.',
     ],
     tech: ['Artificial Intelligence', 'Applied AI Workflows', 'Problem Solving'],
   },
@@ -98,10 +98,10 @@ export const EXPERIENCES: ExperienceItem[] = [
     organization: 'Freelance',
     date: '2025 – Present',
     type: 'Freelance',
-    heroSummary: 'Cross-platform client applications and iterative UX improvements.',
+    heroSummary: 'Building and updating websites and apps for freelance clients.',
     bullets: [
-      'Developed and maintained applications for clients, ensuring consistent performance across platforms.',
-      'Built and refined application features to continuously improve functionality and user experience.',
+      'Build and maintain web and mobile apps for clients, keeping them fast and reliable across devices.',
+      'Ship new features and UI fixes based on direct client and user feedback.',
     ],
     tech: ['Web Development', 'App Development', 'UI/UX', 'API Integration'],
   },
@@ -111,12 +111,12 @@ export const EXPERIENCES: ExperienceItem[] = [
     organization: 'DYPCOEI Incubation Centre',
     date: '2025',
     type: 'Incubation Centre',
-    heroSummary: 'Core Java / OOP systems & end-to-end e-commerce development.',
+    heroSummary: 'Core Java development and full-stack work on an e-commerce project.',
     bullets: [
-      'Developed Java applications using Core Java and OOP principles to build modular, reusable code.',
-      'Improved code quality and reliability through debugging, testing, and clean coding practices.',
-      'Contributed to end-to-end e-commerce development, working on both frontend and backend functionality.',
-      'Collaborated on feature updates, UI improvements, and bug fixes to enhance the shopping experience.',
+      'Wrote clean, modular Java code using Core Java and object-oriented programming.',
+      'Fixed bugs and improved stability through regular testing and debugging.',
+      'Worked on both frontend and backend features for an e-commerce site.',
+      'Teamed up with others on UI updates, new features, and fixes to make shopping smoother.',
     ],
     tech: ['Core Java', 'OOP', 'Frontend & Backend', 'Debugging & Testing'],
   },
@@ -130,7 +130,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Artificial Intelligence',
     issuerBadge: 'ibm',
     description:
-      'Knowledge of core Artificial Intelligence concepts, practical applications, and responsible AI use.',
+      'Covers how AI works, where it is used in practice, and how to use it responsibly.',
   },
   {
     id: 'ibm-cybersecurity',
@@ -139,7 +139,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Security',
     issuerBadge: 'ibm',
     description:
-      'Foundational cybersecurity principles, threat awareness, and secure software and system practices.',
+      'Covers security basics, common threats, and habits for writing safer software.',
   },
   {
     id: 'aws-educate-ibm',
@@ -148,7 +148,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Cloud & AWS',
     issuerBadge: 'aws',
     description:
-      'Core cloud computing architecture concepts and foundational Amazon Web Services (AWS) capabilities.',
+      'Covers cloud computing basics and core Amazon Web Services (AWS) tools.',
   },
   {
     id: 'coursera-genai',
@@ -157,7 +157,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Generative AI',
     issuerBadge: 'coursera',
     description:
-      'Exploration of generative AI workflows, prompt engineering patterns, and AI-assisted content creation.',
+      'Covers generative AI tools, writing better prompts, and creating content with AI.',
   },
 ];
 
@@ -167,32 +167,32 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Little Scholar Preschool Website',
     period: '2026',
     category: 'Web & Client',
-    subtitle: 'Live Client Web Launch & Location Experience',
+    subtitle: 'Client Website · Live Launch',
     summary:
-      'Designed, engineered, and publicly launched a responsive multi-device website for Little Scholar Preschool with accessible navigation and Google Maps location integration.',
+      'Designed, built, and launched a mobile-friendly website for Little Scholar Preschool with simple navigation and Google Maps directions.',
     highlights: [
-      'Crafted a mobile-first layout using HTML, CSS, JavaScript, and Bootstrap tested across phone, tablet, and laptop viewports.',
-      'Integrated interactive Google Maps directions and clear navigation architecture so parents can explore the campus effortlessly.',
-      'Managed end-to-end delivery from interface design through live public deployment.',
+      'Built a responsive layout with HTML, CSS, JavaScript, and Bootstrap and tested it across phones, tablets, and laptops.',
+      'Added interactive Google Maps directions and clear menus so parents can quickly find campus details.',
+      'Took the project all the way from design to live public launch.',
     ],
     technologies: ['HTML5', 'CSS3', 'JavaScript', 'Bootstrap', 'Google Maps API'],
-    outcomeBadge: 'Live Production Launch',
+    outcomeBadge: 'Live Website',
   },
   {
     id: 'ecommerce-platform',
     title: 'E-Commerce Platform',
     period: '2025',
     category: 'Full-Stack',
-    subtitle: 'Product Development · DYPCOEI Incubation Centre',
+    subtitle: 'Full-Stack Work · DYPCOEI Incubation Centre',
     summary:
-      'Contributed to end-to-end product engineering on an e-commerce platform, pairing frontend usability refinements with backend feature development and security/malicious-issue fixes.',
+      'Worked on both frontend and backend features for an e-commerce site, cleaning up the UI and fixing bugs and security issues.',
     highlights: [
-      'Implemented frontend and backend functionality to support complete purchasing flows.',
-      'Partnered on feature rollouts, UI/UX enhancements, and usability improvements across core storefronts.',
-      'Resolved bugs and malicious program vulnerabilities to deliver a clean, dependable shopping experience.',
+      'Built frontend and backend parts of the core shopping and checkout flow.',
+      'Rolled out new features and UI tweaks to make browsing and buying easier.',
+      'Tracked down bugs and security issues to keep the store safe and reliable.',
     ],
     technologies: ['Core Java', 'OOP', 'Frontend UI', 'Backend Logic', 'Testing & Security'],
-    outcomeBadge: 'End-to-End Delivery',
+    outcomeBadge: 'Full-Stack Build',
   },
   {
     id: 'hackathons-innovation',
@@ -201,11 +201,11 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Hackathons & AI',
     subtitle: '7 Hackathons · Breakpoint 2026 & Eureka! IIT Bombay',
     summary:
-      'Collaborated across 7 competitive hackathons delivering functional prototypes under tight deadlines, earning national-scale recognition for technical execution and product thinking.',
+      'Teamed up across 7 hackathons to build working prototypes on tight deadlines, including a podium finish at Breakpoint 2026 and a Top 10 pitch selection for Eureka!.',
     highlights: [
-      'Placed 2nd Runner-Up at Breakpoint Hackathon 2026 competing against 1,500+ participants.',
-      'Selected among the Top 10 teams at the college-level screening for Eureka! – IIT Bombay.',
-      'Led rapid prototyping, problem framing, and iterative UI/AI feature integration within multidisciplinary teams.',
+      'Finished 2nd Runner-Up at Breakpoint Hackathon 2026 out of 1,500+ participants.',
+      'Made the Top 10 teams in the college-level selection for Eureka! – IIT Bombay.',
+      'Handled fast prototyping, UI work, and AI/API integrations alongside teammates.',
     ],
     technologies: ['Rapid Prototyping', 'Applied AI', 'API Integration', 'UI/UX', 'Teamwork'],
     outcomeBadge: '2nd Runner-Up · 1,500+',
@@ -215,24 +215,24 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Freelance Web & App Solutions',
     period: '2025 – Present',
     category: 'Web & Client',
-    subtitle: 'Ongoing Client Engineering & UX Maintenance',
+    subtitle: 'Client Websites & App Maintenance',
     summary:
-      'Building and maintaining custom web and application solutions for clients with emphasis on cross-platform consistency, performance, and intuitive user journeys.',
+      'Building and maintaining custom websites and apps for freelance clients, keeping things fast, clean, and easy to use.',
     highlights: [
-      'Engineered and maintained cross-platform client applications with reliable runtime performance.',
-      'Delivered ongoing feature enhancements and UI refinements driven by client and user feedback.',
-      'Applied modular coding standards and structured debugging workflows to keep releases stable.',
+      'Build and maintain client apps so they run smoothly across devices.',
+      'Ship regular feature updates and UI improvements based on client feedback.',
+      'Keep code clean and easy to debug across releases.',
     ],
     technologies: ['Web & App Dev', 'UI/UX', 'API Integration', 'Firebase', 'Git & GitHub'],
-    outcomeBadge: 'Active Client Work',
+    outcomeBadge: 'Ongoing Work',
   },
 ];
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'development',
-    title: 'Development & Engineering',
-    subtitle: 'Core CS foundations, full-stack web & software craft',
+    title: 'Development',
+    subtitle: 'Languages, web dev, and core CS skills',
     items: [
       'Web & App Development',
       'Software Development',
@@ -249,14 +249,14 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
   {
     id: 'tools',
-    title: 'Engineering & Design Tools',
-    subtitle: 'Daily toolchain for building, testing & shipping',
+    title: 'Tools & Platforms',
+    subtitle: 'What I use day to day to build and ship',
     items: ['IntelliJ IDEA', 'Git', 'GitHub', 'Postman', 'Firebase', 'Docker', 'Figma'],
   },
   {
     id: 'ai-ecosystem',
-    title: 'AI & Agentic Workflow Tools',
-    subtitle: 'Modern AI models and agentic coding environments',
+    title: 'AI Tools',
+    subtitle: 'AI assistants and coding tools I work with',
     items: [
       'ChatGPT',
       'Gemini',
@@ -273,15 +273,15 @@ export const SKILL_GROUPS: SkillGroup[] = [
 export const EDUCATION = {
   degree: 'Bachelor of Engineering (B.E.) in Computer Engineering',
   university: 'Savitribai Phule Pune University (SPPU)',
-  campusNote: 'DYPCOEI Incubation Centre Contributor',
+  campusNote: 'Member, DYPCOEI Incubation Centre',
   period: '2024 – 2028',
   cgpa: '9.05',
   cgpaScale: '10.00',
   focusAreas: [
-    'Object-Oriented Programming & Core Java',
-    'Algorithms, Data Structures & Logical Problem Solving',
-    'Web Engineering, API Integration & UI/UX Systems',
-    'Applied Artificial Intelligence & Cloud Foundations',
+    'Core Java & Object-Oriented Programming',
+    'Data Structures, Algorithms & Problem Solving',
+    'Web Development, APIs & UI/UX',
+    'Artificial Intelligence & Cloud Basics',
   ],
 };
 

@@ -86,7 +86,7 @@ const FRAGMENT_SHADER_SOURCE = `
       for (int x = -1; x <= 1; x++) {
         vec2 lattice = vec2(float(x), float(y));
         vec2 rnd = hash22(g + lattice);
-        vec2 offset = 0.5 + 0.4 * sin(t * 0.35 + 6.2831 * rnd);
+        vec2 offset = 0.5 + 0.4 * sin(t * 0.52 + 6.2831 * rnd);
         vec2 diff = lattice + offset - f;
         float dist = dot(diff, diff);
         if (dist < d1) {
@@ -163,7 +163,7 @@ const FRAGMENT_SHADER_SOURCE = `
 
   // Slow crossed capillary breeze wavelets for living glassy surface
   void addCapillaryBreeze(vec2 p, float t, inout vec2 slope, inout float height) {
-    float bt = t * 0.32;
+    float bt = t * 0.52;
 
     vec2 d1 = normalize(vec2(0.86, 0.51));
     float ph1 = dot(p, d1) * 14.0 - bt * 0.9;
@@ -198,11 +198,11 @@ const FRAGMENT_SHADER_SOURCE = `
     if (flowAmp <= 0.001) return;
 
     float dirSign = scrollVel >= 0.0 ? 1.0 : -1.0;
-    float phA = p.y * 15.0 + p.x * 3.5 - scrollOffset * 9.0 - t * 1.6 * dirSign;
+    float phA = p.y * 15.0 + p.x * 3.5 - scrollOffset * 9.0 - t * 2.3 * dirSign;
     float wA = sin(phA);
     float cA = cos(phA);
 
-    float phB = p.y * 23.0 - p.x * 5.0 - scrollOffset * 12.0 + t * 1.1 * dirSign;
+    float phB = p.y * 23.0 - p.x * 5.0 - scrollOffset * 12.0 + t * 1.6 * dirSign;
     float wB = sin(phB);
     float cB = cos(phB);
 
@@ -299,8 +299,8 @@ const FRAGMENT_SHADER_SOURCE = `
 
     // 2-layer slowly drifting underwater Voronoi caustics modulated by wave curvature & scroll parallax
     vec2 causticParallax = vec2(0.0, -uScrollOffset * 0.08);
-    vec2 cUv1 = (bedUvG + causticParallax) * 3.8 + vec2(uTime * 0.022, -uTime * 0.016);
-    vec2 cUv2 = (bedUvG + causticParallax) * 6.2 + vec2(-uTime * 0.017, uTime * 0.020);
+    vec2 cUv1 = (bedUvG + causticParallax) * 3.8 + vec2(uTime * 0.034, -uTime * 0.024);
+    vec2 cUv2 = (bedUvG + causticParallax) * 6.2 + vec2(-uTime * 0.026, uTime * 0.030);
     float causticNet = voronoiCaustics(cUv1, uTime) * 0.62 + voronoiCaustics(cUv2, -uTime * 0.8) * 0.38;
     float causticPower = pow(clamp(causticNet, 0.0, 1.0), 1.85);
     float waveFocus = clamp(1.0 + curv * 0.022, 0.65, 2.2);
@@ -441,7 +441,7 @@ export function PondRippleCanvas({
         radius: isClick ? 6 : 4,
         maxRadius: isClick ? 220 : 96,
         alpha: isClick ? 0.22 : 0.09,
-        speed: isClick ? 0.22 : 0.14,
+        speed: isClick ? 0.32 : 0.22,
         lineWidth: isClick ? 1.4 : 0.9,
       });
       if (isClick) {
@@ -451,7 +451,7 @@ export function PondRippleCanvas({
           radius: 1,
           maxRadius: 150,
           alpha: 0.14,
-          speed: 0.16,
+          speed: 0.24,
           lineWidth: 1.0,
         });
       }
@@ -483,17 +483,17 @@ export function PondRippleCanvas({
       if (staticModeRef.current) return;
 
       lastInteractTime = now;
-      const velStep = Math.max(-1.4, Math.min(1.4, dy / 90));
+      const velStep = Math.max(-1.4, Math.min(1.4, dy / 75));
       targetScrollVel = Math.max(-1.4, Math.min(1.4, targetScrollVel * 0.45 + velStep));
 
-      if (Math.abs(dy) > 14 && now - lastScrollRippleMs > 120) {
+      if (Math.abs(dy) > 14 && now - lastScrollRippleMs > 90) {
         lastScrollRippleMs = now;
         const nx = 0.2 + Math.random() * 0.6;
         const ny = dy > 0 ? 0.82 : 0.18;
         const amp = Math.min(0.45, 0.18 + Math.abs(dy) / 280);
 
         if (gl) {
-          spawnRipple(nx, ny, amp, 0.068, 64.0, 0.42, 0.026);
+          spawnRipple(nx, ny, amp, 0.095, 64.0, 0.42, 0.026);
         } else {
           spawnFallbackRipple(nx * window.innerWidth, ny * window.innerHeight, false);
         }
@@ -506,7 +506,7 @@ export function PondRippleCanvas({
       const dx = e.clientX - lastMoveX;
       const dy = e.clientY - lastMoveY;
       const dist = Math.hypot(dx, dy);
-      if (dist < 24 || now - lastMoveMs < 75) return;
+      if (dist < 18 || now - lastMoveMs < 50) return;
 
       lastMoveX = e.clientX;
       lastMoveY = e.clientY;
@@ -518,7 +518,7 @@ export function PondRippleCanvas({
       const velScale = Math.min(1.5, Math.max(0.8, dist / 42));
 
       if (gl) {
-        spawnRipple(nx, ny, 0.24 * velScale, 0.055, 72.0, 0.55, 0.022);
+        spawnRipple(nx, ny, 0.28 * velScale, 0.085, 72.0, 0.62, 0.022);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, false);
       }
@@ -533,11 +533,11 @@ export function PondRippleCanvas({
 
       if (gl) {
         // Primary calm pebble drop
-        spawnRipple(nx, ny, 0.95, 0.082, 58.0, 0.28, 0.032);
+        spawnRipple(nx, ny, 0.95, 0.115, 58.0, 0.28, 0.032);
         // Delayed secondary concentric capillary ring group
         const tid = window.setTimeout(() => {
-          spawnRipple(nx, ny, 0.42, 0.07, 84.0, 0.36, 0.02);
-        }, 520);
+          spawnRipple(nx, ny, 0.42, 0.098, 84.0, 0.36, 0.02);
+        }, 360);
         timeouts.push(tid);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, true);
@@ -600,7 +600,7 @@ export function PondRippleCanvas({
 
           // Gentle opening droplet if motion is allowed
           if (!staticModeRef.current) {
-            spawnRipple(0.66, 0.46, 0.65, 0.075, 56.0, 0.26, 0.03);
+            spawnRipple(0.66, 0.46, 0.65, 0.10, 56.0, 0.26, 0.03);
           }
 
           let lastAmbientTime = performance.now();
@@ -612,8 +612,8 @@ export function PondRippleCanvas({
               const isStatic = staticModeRef.current;
 
               currentThemeVal += (themeTargetRef.current - currentThemeVal) * 0.12;
-              currentScrollOffset += (targetScrollOffset - currentScrollOffset) * 0.08;
-              currentScrollVel += (targetScrollVel - currentScrollVel) * 0.14;
+              currentScrollOffset += (targetScrollOffset - currentScrollOffset) * 0.13;
+              currentScrollVel += (targetScrollVel - currentScrollVel) * 0.2;
               targetScrollVel *= 0.86;
 
               if (isStatic) {
@@ -624,7 +624,7 @@ export function PondRippleCanvas({
                 lastAmbientTime = now;
                 const rx = 0.18 + Math.random() * 0.64;
                 const ry = 0.18 + Math.random() * 0.64;
-                spawnRipple(rx, ry, 0.48, 0.07, 64.0, 0.32, 0.026);
+                spawnRipple(rx, ry, 0.48, 0.095, 64.0, 0.32, 0.026);
               }
 
               gl.uniform2f(uResolution, canvas.width, canvas.height);

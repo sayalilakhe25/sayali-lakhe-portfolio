@@ -125,7 +125,7 @@ export function HeroSection({
             {/* Subtle Pond Interaction Hint */}
             <p className="lightable-text mt-5 inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.14em] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
               <Sparkles className="h-4 w-4 text-[var(--accent-water)]" />
-              Move or click anywhere on the surface to ripple the pond
+              Move or click anywhere to ripple the water
             </p>
           </div>
 
@@ -153,7 +153,7 @@ export function HeroSection({
                         Experience
                       </h2>
                       <p className="font-mono-tech text-xs text-[var(--text-muted)]">
-                        Career Timeline · 04 Roles
+                        04 Roles
                       </p>
                     </div>
                   </div>
@@ -228,7 +228,7 @@ export function HeroSection({
                         Certifications
                       </h2>
                       <p className="font-mono-tech text-xs text-[var(--text-muted)]">
-                        04 Verified Credentials
+                        04 Certificates
                       </p>
                     </div>
                   </div>

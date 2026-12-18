@@ -78,8 +78,8 @@ export function ContactSection() {
           <SectionHeader
             index="07"
             eyebrow="Contact"
-            title="Start a conversation."
-            subtitle="Open to AI development roles, software engineering internships, freelance collaborations, and technical discussions."
+            title="Get in touch."
+            subtitle="Open to internships, AI or dev roles, freelance work, or just saying hello."
           />
         </Reveal>
 
@@ -211,7 +211,7 @@ export function ContactSection() {
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Alex Morgan"
+                    placeholder="Your name"
                     required
                     className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-water)] focus:outline-none"
                   />
@@ -228,7 +228,7 @@ export function ContactSection() {
                     type="email"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    placeholder="alex@company.com"
+                    placeholder="you@example.com"
                     required
                     className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-water)] focus:outline-none"
                   />
@@ -264,7 +264,7 @@ export function ContactSection() {
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share details about your role, project, or inquiry..."
+                  placeholder="Write your message here..."
                   required
                   className="w-full resize-none rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-water)] focus:outline-none"
                 />
@@ -301,7 +301,7 @@ export function ContactSection() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                  Direct delivery via mail client · No third-party tracking
+                  Opens your default mail app directly.
                 </span>
                 <button
                   type="submit"

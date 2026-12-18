@@ -38,9 +38,9 @@ export function ProjectsSection() {
         <Reveal>
           <SectionHeader
             index="03"
-            eyebrow="Selected Projects"
-            title="Web builds, products & prototypes."
-            subtitle="Verified client launches, e-commerce engineering, and hackathon prototypes."
+            eyebrow="Projects"
+            title="Things I've built."
+            subtitle="Client sites, e-commerce work, freelance apps, and hackathon projects."
           />
         </Reveal>
 
@@ -122,7 +122,7 @@ export function ProjectsSection() {
                     onClick={() => setSelectedProject(project)}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-4 py-1.5 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:bg-[var(--cta-bg)] hover:text-[var(--cta-text)]"
                   >
-                    Case Overview
+                    View Details
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -175,7 +175,7 @@ export function ProjectsSection() {
 
             <div className="mt-6 border-t border-[var(--border-hairline)] pt-5">
               <h4 className="font-mono-tech text-xs uppercase tracking-[0.14em] text-[var(--text-primary)]">
-                Key Contributions &amp; Outcomes
+                What I Did
               </h4>
               <ul className="mt-3 space-y-2.5 text-sm text-[var(--text-secondary)]">
                 {selectedProject.highlights.map((h, i) => (

@@ -14,8 +14,8 @@ export function EducationSection() {
           <SectionHeader
             index="06"
             eyebrow="Education"
-            title="Academic foundation."
-            subtitle="Undergraduate engineering studies anchored in core computer science and consistent academic excellence."
+            title="College & coursework."
+            subtitle="Studying Computer Engineering at Savitribai Phule Pune University."
           />
         </Reveal>
 
@@ -68,7 +68,7 @@ export function EducationSection() {
                   </span>
                 </div>
                 <p className="mt-2 font-mono-tech text-xs text-[var(--text-secondary)]">
-                  Strong academic consistency across semesters
+                  Current CGPA at SPPU
                 </p>
               </div>
             </div>

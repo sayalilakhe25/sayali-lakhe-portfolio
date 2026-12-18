@@ -23,8 +23,8 @@ export function CertificationsSection({
           <SectionHeader
             index="05"
             eyebrow="Certifications"
-            title="Verified learning & credentials."
-            subtitle="Industry-backed foundations across Artificial Intelligence, Cybersecurity, Cloud Computing, and Generative AI."
+            title="Courses & certifications."
+            subtitle="Certificates completed in AI, cybersecurity, cloud, and generative AI."
           />
         </Reveal>
 
