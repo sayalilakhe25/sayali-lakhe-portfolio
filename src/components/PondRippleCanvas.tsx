@@ -27,7 +27,11 @@ const VERTEX_SHADER_SOURCE = `
 `;
 
 const FRAGMENT_SHADER_SOURCE = `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
   precision mediump float;
+  #endif
 
   uniform sampler2D uWaveTex;
   uniform vec2 uResolution;
@@ -36,89 +40,171 @@ const FRAGMENT_SHADER_SOURCE = `
 
   varying vec2 vUv;
 
-  // Soft procedural underwater caustic pattern
-  float causticLayer(vec2 uv, float t) {
-    vec2 p = uv * 5.2;
-    float a = sin(p.x * 1.3 + t * 0.18 + sin(p.y * 1.1 - t * 0.14));
-    float b = cos(p.y * 1.4 - t * 0.15 + cos(p.x * 1.2 + t * 0.11));
-    float c = sin((p.x + p.y) * 0.9 + t * 0.12);
-    float v = (a * b + c * 0.45) * 0.5 + 0.5;
-    return smoothstep(0.62, 0.96, v);
+  vec2 hash22(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+  }
+
+  float valueNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+
+    float a = hash22(i).x;
+    float b = hash22(i + vec2(1.0, 0.0)).x;
+    float c = hash22(i + vec2(0.0, 1.0)).x;
+    float d = hash22(i + vec2(1.0, 1.0)).x;
+
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+
+  // Smooth slowly shifting cellular Voronoi network for underwater pond caustics
+  float voronoiCaustics(vec2 uv, float t) {
+    vec2 g = floor(uv);
+    vec2 f = fract(uv);
+    float d1 = 8.0;
+    float d2 = 8.0;
+
+    for (int y = -1; y <= 1; y++) {
+      for (int x = -1; x <= 1; x++) {
+        vec2 lattice = vec2(float(x), float(y));
+        vec2 rnd = hash22(g + lattice);
+        vec2 offset = 0.5 + 0.42 * sin(t * 0.45 + 6.2831 * rnd);
+        vec2 diff = lattice + offset - f;
+        float dist = dot(diff, diff);
+        if (dist < d1) {
+          d2 = d1;
+          d1 = dist;
+        } else if (dist < d2) {
+          d2 = dist;
+        }
+      }
+    }
+
+    float edge = sqrt(d2) - sqrt(d1);
+    return 1.0 - smoothstep(0.0, 0.28, edge);
+  }
+
+  // Subtle slow-moving organic capillary micro-ripples from light air over water
+  vec2 microWaveSlope(vec2 uv, float t) {
+    float slowT = t * 0.14;
+    vec2 p1 = uv * 11.5 + vec2(slowT * 0.65, -slowT * 0.42);
+    vec2 p2 = uv * 17.2 + vec2(-slowT * 0.48, slowT * 0.55);
+
+    float sx = cos(p1.x + sin(p1.y * 0.9)) * 0.55 + cos(p2.x * 1.1 - p2.y * 0.7) * 0.45;
+    float sy = sin(p1.y + cos(p1.x * 0.85)) * 0.55 + sin(p2.y * 1.15 + p2.x * 0.6) * 0.45;
+    return vec2(sx, sy);
+  }
+
+  vec3 pondBedLayer(vec2 uv, float radialDist, float t, float theme) {
+    float n1 = valueNoise(uv * 3.8 + vec2(t * 0.012, -t * 0.009));
+    float n2 = valueNoise(uv * 8.4 - vec2(t * 0.018, t * 0.014));
+    float silt = n1 * 0.65 + n2 * 0.35;
+
+    // Dark abyssal pond depth + subtle organic floor tones
+    vec3 darkAbyss = vec3(0.012, 0.032, 0.047);
+    vec3 darkMid   = vec3(0.025, 0.082, 0.112);
+    vec3 darkGlow  = vec3(0.046, 0.142, 0.178);
+    vec3 darkBase  = mix(darkGlow, darkMid, smoothstep(0.0, 0.74, radialDist));
+    darkBase       = mix(darkBase, darkAbyss, smoothstep(0.42, 1.36, radialDist));
+    darkBase      += vec3(0.008, 0.024, 0.028) * (silt - 0.5) * smoothstep(1.15, 0.1, radialDist);
+
+    // Light morning pond depth + soft mineral bed tones
+    vec3 lightCore = vec3(0.935, 0.972, 0.980);
+    vec3 lightMid  = vec3(0.865, 0.928, 0.945);
+    vec3 lightEdge = vec3(0.798, 0.882, 0.908);
+    vec3 lightBase = mix(lightCore, lightMid, smoothstep(0.0, 0.78, radialDist));
+    lightBase      = mix(lightBase, lightEdge, smoothstep(0.55, 1.36, radialDist));
+    lightBase     += vec3(0.015, 0.022, 0.024) * (silt - 0.5) * smoothstep(1.15, 0.1, radialDist);
+
+    return mix(darkBase, lightBase, theme);
   }
 
   void main() {
     vec2 texUv = vec2(vUv.x, 1.0 - vUv.y);
     vec4 wave = texture2D(uWaveTex, texUv);
 
-    // Unpack surface slope & signed wave height
+    // Unpack surface slope, signed height, and focusing curvature
     vec2 slope = (wave.rg - 0.5) * 2.0;
     float height = (wave.b - 0.5) * 2.0;
-
-    // 3D normal for optical specular reflection & refraction
-    vec3 normal = normalize(vec3(slope * 2.6, 1.0));
-    vec2 refractedUv = vUv + normal.xy * 0.032;
+    float curvature = (wave.a - 0.5) * 2.0;
 
     float aspect = uResolution.x / max(uResolution.y, 1.0);
-    vec2 centered = (refractedUv - vec2(0.5, 0.44)) * vec2(aspect, 1.0);
-    float radialDist = length(centered);
+    vec2 aspectUv = vec2(vUv.x * aspect, vUv.y);
 
-    // Dark abyssal pond palette
-    vec3 darkAbyss = vec3(0.015, 0.039, 0.055);     // #040a0e
-    vec3 darkMid   = vec3(0.032, 0.095, 0.128);     // #081821
-    vec3 darkGlow  = vec3(0.055, 0.165, 0.205);     // #0e2a34
-    vec3 darkPond  = mix(darkGlow, darkMid, smoothstep(0.0, 0.72, radialDist));
-    darkPond       = mix(darkPond, darkAbyss, smoothstep(0.45, 1.38, radialDist));
+    // Whisper-soft organic capillary ripples blended with real wave simulation
+    vec2 micro = microWaveSlope(aspectUv, uTime);
+    vec3 normal = normalize(vec3(slope * 3.1 + micro * 0.032, 1.0));
 
-    // Light morning pond palette
-    vec3 lightCore = vec3(0.953, 0.978, 0.985);     // #f3f9fb
-    vec3 lightMid  = vec3(0.892, 0.942, 0.956);     // #e4f0f4
-    vec3 lightEdge = vec3(0.835, 0.905, 0.925);     // #d5e7ec
-    vec3 lightPond = mix(lightCore, lightMid, smoothstep(0.0, 0.78, radialDist));
-    lightPond      = mix(lightPond, lightEdge, smoothstep(0.55, 1.35, radialDist));
+    // Snell refraction with subtle RGB chromatic dispersion across wave slopes
+    vec2 refractOffset = normal.xy * 0.045;
+    vec2 disp = normal.xy * 0.0028;
 
-    vec3 baseWater = mix(darkPond, lightPond, uTheme);
+    vec2 uvR = vUv + refractOffset + disp;
+    vec2 uvG = vUv + refractOffset;
+    vec2 uvB = vUv + refractOffset - disp;
 
-    // Subtle refracted underwater caustics
-    float caustics = causticLayer(refractedUv, uTime) * 0.65
-                   + causticLayer(refractedUv * 1.45 + vec2(0.31, -0.22), -uTime * 0.8) * 0.35;
-    float causticFade = smoothstep(1.25, 0.1, radialDist);
+    vec2 centeredR = (uvR - vec2(0.5, 0.44)) * vec2(aspect, 1.0);
+    vec2 centeredG = (uvG - vec2(0.5, 0.44)) * vec2(aspect, 1.0);
+    vec2 centeredB = (uvB - vec2(0.5, 0.44)) * vec2(aspect, 1.0);
+    float radialDist = length(centeredG);
 
-    vec3 darkCausticTint = vec3(0.16, 0.56, 0.60);
-    vec3 lightCausticTint = vec3(0.08, 0.52, 0.54);
-    vec3 causticTint = mix(darkCausticTint, lightCausticTint, uTheme);
-    baseWater += causticTint * caustics * causticFade * mix(0.045, 0.032, uTheme);
+    vec3 bedColor;
+    bedColor.r = pondBedLayer(uvR * vec2(aspect, 1.0), length(centeredR), uTime, uTheme).r;
+    bedColor.g = pondBedLayer(uvG * vec2(aspect, 1.0), radialDist, uTime, uTheme).g;
+    bedColor.b = pondBedLayer(uvB * vec2(aspect, 1.0), length(centeredB), uTime, uTheme).b;
 
-    // Specular reflection from soft overhead moonlight / sky
-    vec3 lightDir1 = normalize(vec3(-0.35, 0.45, 0.82));
-    vec3 lightDir2 = normalize(vec3(0.42, -0.25, 0.86));
+    // 2-layer slowly drifting cellular caustics on the pond bed, focused by wave curvature
+    vec2 cUv1 = uvG * vec2(aspect, 1.0) * 4.2 + vec2(uTime * 0.025, -uTime * 0.018);
+    vec2 cUv2 = uvG * vec2(aspect, 1.0) * 6.8 + vec2(-uTime * 0.019, uTime * 0.022);
+    float causticNet = voronoiCaustics(cUv1, uTime) * 0.62 + voronoiCaustics(cUv2, -uTime * 0.85) * 0.38;
+    float causticPower = pow(clamp(causticNet, 0.0, 1.0), 1.65);
+
+    // Wave crests act as convex lenses concentrating refracted light below
+    float waveFocus = clamp(1.0 + max(-curvature, 0.0) * 2.4 + abs(height) * 0.75, 0.85, 2.3);
+    float causticMask = smoothstep(1.25, 0.08, radialDist);
+
+    vec3 darkCausticTint  = vec3(0.18, 0.64, 0.66);
+    vec3 lightCausticTint = vec3(0.06, 0.56, 0.58);
+    vec3 causticColor = mix(darkCausticTint, lightCausticTint, uTheme);
+    bedColor += causticColor * causticPower * waveFocus * causticMask * mix(0.075, 0.055, uTheme);
+
+    // Schlick Fresnel reflection of soft sky / canopy overhead
+    float cosTheta = clamp(normal.z, 0.0, 1.0);
+    float fresnel = 0.03 + 0.97 * pow(1.0 - cosTheta, 4.0);
+
+    vec3 darkSkyReflect  = mix(vec3(0.07, 0.21, 0.28), vec3(0.18, 0.48, 0.56), smoothstep(0.0, 1.0, vUv.y));
+    vec3 lightSkyReflect = mix(vec3(0.84, 0.93, 0.95), vec3(0.98, 1.0, 1.0), smoothstep(0.0, 1.0, vUv.y));
+    vec3 skyReflect = mix(darkSkyReflect, lightSkyReflect, uTheme);
+
+    vec3 waterColor = mix(bedColor, skyReflect, clamp(fresnel * mix(0.75, 0.55, uTheme), 0.0, 0.65));
+
+    // Dual-lobe liquid specular: tight crisp water glint + soft broad surface sheen
+    vec3 lightDir1 = normalize(vec3(-0.34, 0.46, 0.82));
+    vec3 lightDir2 = normalize(vec3(0.40, -0.22, 0.89));
     vec3 viewDir = vec3(0.0, 0.0, 1.0);
 
     vec3 half1 = normalize(lightDir1 + viewDir);
     vec3 half2 = normalize(lightDir2 + viewDir);
-    float spec1 = pow(max(dot(normal, half1), 0.0), 34.0);
-    float spec2 = pow(max(dot(normal, half2), 0.0), 22.0);
+    float tightGlint = pow(max(dot(normal, half1), 0.0), 92.0);
+    float broadSheen = pow(max(dot(normal, half2), 0.0), 18.0);
 
-    float waveEnergy = clamp(length(slope) * 2.2 + abs(height) * 1.4, 0.0, 1.0);
+    float waveEnergy = clamp(length(slope) * 2.5 + abs(height) * 1.4, 0.0, 1.0);
 
-    // Specular & Fresnel water highlights
-    vec3 darkSpecColor = vec3(0.31, 0.85, 0.82);   // soft cyan-teal moonlight
-    vec3 darkRimColor  = vec3(0.22, 0.74, 0.96);   // cool cerulean rim
-    vec3 lightSpecColor = vec3(1.0, 1.0, 1.0);
-    vec3 lightRimColor  = vec3(0.05, 0.58, 0.55);
+    vec3 darkGlintColor  = vec3(0.48, 0.92, 0.89);
+    vec3 lightGlintColor = vec3(1.0, 1.0, 1.0);
+    vec3 glintColor = mix(darkGlintColor, lightGlintColor, uTheme);
 
-    vec3 specColor = mix(darkSpecColor, lightSpecColor, uTheme);
-    vec3 rimColor  = mix(darkRimColor, lightRimColor, uTheme);
+    waterColor += glintColor * tightGlint * (0.16 + waveEnergy * 0.95);
+    waterColor += mix(vec3(0.22, 0.68, 0.78), vec3(0.94, 0.99, 1.0), uTheme)
+                * broadSheen * (0.04 + waveEnergy * 0.24);
 
-    float fresnel = pow(1.0 - max(normal.z, 0.0), 1.75);
-    baseWater += specColor * (spec1 * 0.42 + spec2 * 0.16) * (0.25 + waveEnergy * 1.45);
-    baseWater += rimColor * fresnel * mix(0.28, 0.18, uTheme);
+    // Subtle crest/trough depth shading for physical wave volume
+    waterColor += vec3(0.14, 0.46, 0.50) * max(height, 0.0) * mix(0.12, 0.06, uTheme);
+    waterColor -= vec3(0.025, 0.055, 0.075) * max(-height, 0.0) * mix(0.16, 0.08, uTheme);
 
-    // Subtle crest/trough shading for realistic ripple curvature
-    float shading = height * mix(0.11, 0.06, uTheme);
-    baseWater += vec3(0.18, 0.52, 0.56) * max(shading, 0.0);
-    baseWater -= vec3(0.03, 0.06, 0.08) * max(-shading, 0.0);
-
-    gl_FragColor = vec4(clamp(baseWater, 0.0, 1.0), 1.0);
+    gl_FragColor = vec4(clamp(waterColor, 0.0, 1.0), 1.0);
   }
 `;
 
@@ -168,9 +254,9 @@ export function PondRippleCanvas({
       powerPreference: 'low-power',
     });
 
-    // Shared wave simulation setup
-    let simW = 160;
-    let simH = 96;
+    // Higher-resolution isotropic simulation grid for true circular ripples
+    let simW = 200;
+    let simH = 120;
     let prev = new Float32Array(simW * simH);
     let curr = new Float32Array(simW * simH);
     let next = new Float32Array(simW * simH);
@@ -180,9 +266,9 @@ export function PondRippleCanvas({
       const w = Math.max(window.innerWidth, 320);
       const h = Math.max(window.innerHeight, 320);
       const aspect = w / h;
-      const targetCells = 15500;
-      const newH = Math.max(68, Math.min(120, Math.round(Math.sqrt(targetCells / aspect))));
-      const newW = Math.max(88, Math.min(196, Math.round(newH * aspect)));
+      const targetCells = 28000;
+      const newH = Math.max(92, Math.min(148, Math.round(Math.sqrt(targetCells / aspect))));
+      const newW = Math.max(120, Math.min(248, Math.round(newH * aspect)));
       if (newW !== simW || newH !== simH) {
         simW = newW;
         simH = newH;
@@ -208,14 +294,14 @@ export function PondRippleCanvas({
           if (x <= 1 || x >= simW - 2) continue;
           const dist2 = dx * dx + dy * dy;
           if (dist2 <= r2) {
-            const falloff = Math.exp((-dist2 / Math.max(r2 * 0.42, 0.5)));
+            const falloff = Math.exp(-dist2 / Math.max(r2 * 0.4, 0.5));
             curr[y * simW + x] += strength * falloff;
           }
         }
       }
     };
 
-    //Fallback ripples for Canvas 2D mode
+    // Fallback ripples for Canvas 2D mode
     const fallbackRipples: FallbackRipple[] = [];
     const spawnFallbackRipple = (
       clientX: number,
@@ -227,20 +313,20 @@ export function PondRippleCanvas({
         x: clientX,
         y: clientY,
         radius: isClick ? 6 : 4,
-        maxRadius: isClick ? 210 : 92,
-        alpha: isClick ? 0.34 : 0.14,
-        speed: isClick ? 0.52 : 0.34,
-        lineWidth: isClick ? 1.6 : 1.0,
+        maxRadius: isClick ? 220 : 96,
+        alpha: isClick ? 0.3 : 0.12,
+        speed: isClick ? 0.36 : 0.22,
+        lineWidth: isClick ? 1.5 : 0.95,
       });
       if (isClick) {
         fallbackRipples.push({
           x: clientX,
           y: clientY,
           radius: 1,
-          maxRadius: 140,
-          alpha: 0.22,
-          speed: 0.4,
-          lineWidth: 1.1,
+          maxRadius: 150,
+          alpha: 0.2,
+          speed: 0.28,
+          lineWidth: 1.05,
         });
       }
       if (fallbackRipples.length > 42) {
@@ -258,7 +344,7 @@ export function PondRippleCanvas({
       const dx = e.clientX - lastMoveX;
       const dy = e.clientY - lastMoveY;
       const dist = Math.hypot(dx, dy);
-      if (dist < 18) return;
+      if (dist < 16) return;
 
       lastMoveX = e.clientX;
       lastMoveY = e.clientY;
@@ -269,7 +355,7 @@ export function PondRippleCanvas({
       const velScale = Math.min(1.25, Math.max(0.5, dist / 38));
 
       if (gl) {
-        addDroplet(nx, ny, 2.3, 0.20 * velScale);
+        addDroplet(nx, ny, 3.4, 0.16 * velScale);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, false);
       }
@@ -284,11 +370,11 @@ export function PondRippleCanvas({
 
       if (gl) {
         // Primary pebble drop
-        addDroplet(nx, ny, 3.8, 0.9);
-        // Subtle rebound harmonic droplet for layered concentric wave realism
+        addDroplet(nx, ny, 5.6, 0.88);
+        // Delayed concentric harmonic rebound droplet
         const tid = window.setTimeout(() => {
-          addDroplet(nx, ny, 2.3, -0.42);
-        }, 360);
+          addDroplet(nx, ny, 3.4, -0.4);
+        }, 460);
         timeouts.push(tid);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, true);
@@ -357,31 +443,39 @@ export function PondRippleCanvas({
 
           // Gentle opening ripple on load if motion is allowed
           if (!staticModeRef.current) {
-            addDroplet(0.68, 0.42, 3.6, 0.65);
+            addDroplet(0.68, 0.42, 5.4, 0.62);
             const openTid = window.setTimeout(() => {
-              addDroplet(0.68, 0.42, 2.2, -0.3);
-            }, 380);
+              addDroplet(0.68, 0.42, 3.2, -0.28);
+            }, 480);
             timeouts.push(openTid);
           }
 
-          let startTime = performance.now();
+          const startTime = performance.now();
           let lastFrameTime = startTime;
           let accumulator = 0;
           let lastAmbientTime = startTime;
-          const FIXED_STEP_MS = 1000 / 40;
+          const FIXED_STEP_MS = 1000 / 60;
 
+          // 9-point isotropic Laplacian wave equation for perfectly round slow ripples
           const stepSimulation = () => {
-            const c2 = 0.055;
-            const damping = 0.9935;
+            const c2 = 0.024;
+            const damping = 0.9952;
             const w = simW;
             const h = simH;
 
             for (let y = 1; y < h - 1; y++) {
               const row = y * w;
+              const rowUp = row - w;
+              const rowDn = row + w;
               for (let x = 1; x < w - 1; x++) {
                 const idx = row + x;
-                const laplacian =
-                  curr[idx - 1] + curr[idx + 1] + curr[idx - w] + curr[idx + w] - 4 * curr[idx];
+                const cardinal = curr[idx - 1] + curr[idx + 1] + curr[rowUp + x] + curr[rowDn + x];
+                const diagonal =
+                  curr[rowUp + x - 1] +
+                  curr[rowUp + x + 1] +
+                  curr[rowDn + x - 1] +
+                  curr[rowDn + x + 1];
+                const laplacian = cardinal * 0.2 + diagonal * 0.05 - curr[idx];
                 next[idx] = (2 * curr[idx] - prev[idx] + c2 * laplacian) * damping;
               }
             }
@@ -393,6 +487,7 @@ export function PondRippleCanvas({
             next = temp;
           };
 
+          // 3x3 Sobel normals + height + wave curvature packed into RGBA texture
           const packWaveTexture = () => {
             const w = simW;
             const h = simH;
@@ -400,20 +495,33 @@ export function PondRippleCanvas({
               const row = y * w;
               const ym = y > 0 ? y - 1 : 0;
               const yp = y < h - 1 ? y + 1 : h - 1;
+              const rowUp = ym * w;
+              const rowDn = yp * w;
+
               for (let x = 0; x < w; x++) {
                 const idx = row + x;
                 const xm = x > 0 ? x - 1 : 0;
                 const xp = x < w - 1 ? x + 1 : w - 1;
 
-                const sx = curr[row + xp] - curr[row + xm];
-                const sy = curr[yp * w + x] - curr[ym * w + x];
-                const ch = curr[idx];
+                const tl = curr[rowUp + xm];
+                const tm = curr[rowUp + x];
+                const tr = curr[rowUp + xp];
+                const ml = curr[row + xm];
+                const mc = curr[idx];
+                const mr = curr[row + xp];
+                const bl = curr[rowDn + xm];
+                const bm = curr[rowDn + x];
+                const br = curr[rowDn + xp];
+
+                const sx = (tr + 2 * mr + br - (tl + 2 * ml + bl)) * 0.25;
+                const sy = (bl + 2 * bm + br - (tl + 2 * tm + tr)) * 0.25;
+                const curv = (ml + mr + tm + bm) * 0.25 - mc;
 
                 const p = idx * 4;
-                texData[p] = Math.max(0, Math.min(255, Math.round(127.5 + sx * 165)));
-                texData[p + 1] = Math.max(0, Math.min(255, Math.round(127.5 + sy * 165)));
-                texData[p + 2] = Math.max(0, Math.min(255, Math.round(127.5 + ch * 145)));
-                texData[p + 3] = 255;
+                texData[p] = Math.max(0, Math.min(255, Math.round(127.5 + sx * 195)));
+                texData[p + 1] = Math.max(0, Math.min(255, Math.round(127.5 + sy * 195)));
+                texData[p + 2] = Math.max(0, Math.min(255, Math.round(127.5 + mc * 155)));
+                texData[p + 3] = Math.max(0, Math.min(255, Math.round(127.5 + curv * 260)));
               }
             }
           };
@@ -439,15 +547,15 @@ export function PondRippleCanvas({
                   texData[p] = 128;
                   texData[p + 1] = 128;
                   texData[p + 2] = 128;
-                  texData[p + 3] = 255;
+                  texData[p + 3] = 128;
                 }
               } else {
                 // Subtle ambient pond drop when user is idle
-                if (now - lastInteractTime > 10500 && now - lastAmbientTime > 10500) {
+                if (now - lastInteractTime > 11500 && now - lastAmbientTime > 11500) {
                   lastAmbientTime = now;
                   const rx = 0.22 + Math.random() * 0.62;
                   const ry = 0.2 + Math.random() * 0.58;
-                  addDroplet(rx, ry, 2.8, 0.32);
+                  addDroplet(rx, ry, 4.2, 0.3);
                 }
 
                 accumulator += deltaMs;
@@ -476,7 +584,7 @@ export function PondRippleCanvas({
               );
 
               gl.uniform2f(uResolution, canvas.width, canvas.height);
-              gl.uniform1f(uTime, isStatic ? 0 : (now - startTime) * 0.00022);
+              gl.uniform1f(uTime, isStatic ? 0 : (now - startTime) * 0.00024);
               gl.uniform1f(uTheme, currentThemeVal);
               gl.drawArrays(gl.TRIANGLES, 0, 6);
             }
