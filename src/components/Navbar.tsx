@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Menu, Moon, Sun, Waves, X } from 'lucide-react';
-import { NAV_LINKS, PROFILE } from '../data/portfolio';
+import { FileText, Menu, Moon, Sun, Waves, X } from 'lucide-react';
+import { NAV_LINKS, PROFILE, RESUME_URL } from '../data/portfolio';
 import { PondTheme } from '../hooks/useTheme';
 
 interface NavbarProps {
@@ -95,10 +95,13 @@ export function Navbar({
           </button>
 
           <a
-            href="#contact"
+            href={RESUME_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--cta-bg)] px-4 py-1.5 font-mono-tech text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--cta-text)] transition-transform duration-200 hover:-translate-y-0.5"
           >
-            Let&apos;s Talk
+            <FileText className="h-3.5 w-3.5" />
+            Resume
           </a>
 
           {/* Mobile Menu Toggle */}
@@ -148,11 +151,14 @@ export function Navbar({
                 {calmWater ? 'Calm Water' : 'Ripples On'}
               </button>
               <a
-                href="#contact"
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={handleLinkClick}
-                className="inline-flex items-center justify-center rounded-full bg-[var(--cta-bg)] px-4 py-1.5 font-mono-tech text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--cta-text)]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-4 py-1.5 font-mono-tech text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--cta-text)]"
               >
-                Let&apos;s Talk
+                <FileText className="h-3.5 w-3.5" />
+                Resume
               </a>
             </div>
           </nav>

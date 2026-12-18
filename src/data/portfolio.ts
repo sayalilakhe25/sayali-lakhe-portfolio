@@ -284,6 +284,8 @@ export const EDUCATION = {
   ],
 };
 
+export const RESUME_URL = './Sayali_Lakhe_Resume.pdf';
+
 export const NAV_LINKS = [
   { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
@@ -291,4 +293,5 @@ export const NAV_LINKS = [
   { id: 'skills', label: 'Skills' },
   { id: 'certifications', label: 'Certifications' },
   { id: 'education', label: 'Education' },
+  { id: 'contact', label: 'Contact' },
 ];
