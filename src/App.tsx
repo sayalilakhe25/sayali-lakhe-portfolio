@@ -4,6 +4,7 @@ import { useReducedMotion } from './hooks/useReducedMotion';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { useTheme } from './hooks/useTheme';
 import { PondRippleCanvas } from './components/PondRippleCanvas';
+import { Preloader } from './components/Preloader';
 import { RippleCursor } from './components/RippleCursor';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -31,6 +32,9 @@ export function App() {
 
   return (
     <div className="relative min-h-screen">
+      {/* Opening & Refresh Splash Curtain */}
+      <Preloader reducedMotion={reducedMotion} />
+
       {/* Interactive Pond Water Ripple Surface */}
       <PondRippleCanvas
         theme={theme}
