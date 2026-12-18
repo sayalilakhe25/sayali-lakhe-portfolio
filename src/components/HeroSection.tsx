@@ -34,7 +34,7 @@ export function HeroSection({
           <div className="lg:col-span-5 flex flex-col items-start">
             {/* Status Pill */}
             <div className="mb-5">
-              <div className="group inline-flex items-center gap-2.5 rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-4 py-2 transition-all duration-200 hover:border-[var(--accent-water)] hover:shadow-[0_0_20px_-4px_rgba(79,209,197,0.45)]">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-4 py-2 transition-all duration-200 hover:border-[var(--accent-water)] hover:shadow-[0_0_24px_-4px_rgba(79,209,197,0.5)]">
                 <span className="relative flex h-2.5 w-2.5 items-center justify-center">
                   <span
                     aria-hidden="true"
@@ -42,22 +42,22 @@ export function HeroSection({
                   />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--accent-water)] brightness-125 shadow-[0_0_10px_2px_rgba(79,209,197,0.95),0_0_22px_5px_rgba(56,189,248,0.55)]" />
                 </span>
-                <span className="lightable-text font-mono-tech text-xs sm:text-[13px] uppercase tracking-[0.16em] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
+                <span className="font-mono-tech text-xs sm:text-[13px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">
                   Open to Work &amp; Internships
                 </span>
               </div>
             </div>
 
             {/* Name & Title */}
-            <h1 className="lightable-heading cursor-default font-display text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-[5.25rem] 2xl:text-[5.75rem] font-bold tracking-tight leading-[0.98] text-[var(--text-primary)]">
+            <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-[5.25rem] 2xl:text-[5.75rem] font-bold tracking-tight leading-[0.98] text-[var(--text-primary)]">
               {PROFILE.name}
             </h1>
-            <p className="lightable-accent cursor-default mt-3.5 font-display text-xl sm:text-2xl xl:text-[1.55rem] font-medium leading-snug text-[var(--accent-water)]">
+            <p className="mt-3.5 font-display text-xl sm:text-2xl xl:text-[1.55rem] font-medium leading-snug text-[var(--accent-water)]">
               {PROFILE.title}
             </p>
 
             {/* Concise Introduction */}
-            <p className="lightable-text cursor-default mt-4 max-w-xl text-base sm:text-[17px] xl:text-lg leading-relaxed text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+            <p className="mt-4 max-w-xl text-base sm:text-[17px] xl:text-lg leading-relaxed text-[var(--text-secondary)]">
               {PROFILE.intro}
             </p>
 
@@ -66,13 +66,13 @@ export function HeroSection({
               {HERO_METRICS.map((item) => (
                 <div
                   key={item.label}
-                  className="group hero-metric-card rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)]"
+                  className="hero-metric-card rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--bg-surface-hover)]"
                   title={item.detail}
                 >
-                  <span className="lightable-accent block font-mono-tech text-sm font-medium text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-water)]">
+                  <span className="block font-mono-tech text-sm font-medium text-[var(--text-primary)]">
                     {item.label}
                   </span>
-                  <span className="block text-xs text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]">
+                  <span className="block text-xs text-[var(--text-muted)]">
                     {item.detail}
                   </span>
                 </div>
@@ -129,7 +129,7 @@ export function HeroSection({
             </div>
 
             {/* Subtle Pond Interaction Hint */}
-            <p className="lightable-text mt-5 inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.14em] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
+            <p className="mt-5 inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.14em] text-[var(--text-muted)]">
               <Sparkles className="h-4 w-4 text-[var(--accent-water)]" />
               Move or click anywhere to ripple the water
             </p>
@@ -140,7 +140,7 @@ export function HeroSection({
             {/* EXPERIENCE CARD */}
             <section
               aria-label="Experience highlights"
-              className="pond-panel relative overflow-hidden rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
+              className="pond-panel hero-box-light relative overflow-hidden rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
             >
               {/* Subtle top caustic hairline */}
               <div
@@ -155,7 +155,7 @@ export function HeroSection({
                       <Briefcase className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <h2 className="lightable-accent font-mono-tech text-sm sm:text-[15px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
+                      <h2 className="font-mono-tech text-sm sm:text-[15px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                         Experience
                       </h2>
                       <p className="font-mono-tech text-xs text-[var(--text-muted)]">
@@ -216,7 +216,7 @@ export function HeroSection({
             {/* CERTIFICATIONS CARD */}
             <section
               aria-label="Certifications showcase"
-              className="pond-panel relative overflow-hidden rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
+              className="pond-panel hero-box-light relative overflow-hidden rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
             >
               <div
                 aria-hidden="true"
@@ -230,7 +230,7 @@ export function HeroSection({
                       <Award className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <h2 className="lightable-accent font-mono-tech text-sm sm:text-[15px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
+                      <h2 className="font-mono-tech text-sm sm:text-[15px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                         Certifications
                       </h2>
                       <p className="font-mono-tech text-xs text-[var(--text-muted)]">
@@ -258,7 +258,7 @@ export function HeroSection({
                         onSelectCertification(cert.id);
                         scrollToSection('certifications');
                       }}
-                      className="group flex items-start gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)]/60 p-3.5 sm:p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
+                      className="group flex items-start gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)]/60 p-3.5 sm:p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] hover:shadow-[0_0_20px_-6px_rgba(79,209,197,0.35)]"
                     >
                       <IssuerEmblem badge={cert.issuerBadge} size="sm" />
                       <div className="min-w-0 flex-1">

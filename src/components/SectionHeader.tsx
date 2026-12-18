@@ -14,7 +14,7 @@ export function SectionHeader({ index, eyebrow, title, subtitle }: SectionHeader
           <span className="text-[var(--text-muted)]">//</span>
           <span>{eyebrow}</span>
         </div>
-        <h2 className="lightable-heading cursor-default mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+        <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
           {title}
         </h2>
       </div>

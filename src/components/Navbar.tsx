@@ -36,7 +36,7 @@ export function Navbar({
           className="group flex items-center focus:outline-none"
           aria-label="Sayali Lakhe — Back to top"
         >
-          <span className="lightable-accent font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent-water)]">
+          <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent-water)]">
             {PROFILE.name}
           </span>
         </a>
