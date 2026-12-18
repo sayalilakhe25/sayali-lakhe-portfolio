@@ -6,27 +6,27 @@ import { SectionHeader } from './SectionHeader';
 const HIGHLIGHTS = [
   {
     icon: GraduationCap,
-    label: 'Academic Background',
+    label: 'Education',
     value: 'B.E. Computer Engineering',
     detail: 'Savitribai Phule Pune University (2024–2028)',
   },
   {
     icon: Trophy,
-    label: 'Hackathon Recognition',
+    label: 'Hackathons',
     value: '2nd Runner-Up · Breakpoint 2026',
-    detail: 'Placed among 1,500+ participants · 7 hackathons total',
+    detail: 'Out of 1,500+ participants · 7 hackathons so far',
   },
   {
     icon: Cpu,
-    label: 'Innovation & Incubation',
+    label: 'Startups & Pitching',
     value: 'Top 10 · Eureka! IIT Bombay',
-    detail: 'College-level selection & DYPCOEI Incubation contributor',
+    detail: 'College-level selection & DYPCOEI Incubation Centre',
   },
   {
     icon: Code2,
-    label: 'Engineering Focus',
-    value: 'AI Workflows & Full-Stack Web',
-    detail: 'Core Java, responsive web builds & client applications',
+    label: 'What I Build',
+    value: 'Web Apps, Java & AI',
+    detail: 'Client websites, freelance apps & AI projects',
   },
 ];
 
@@ -38,8 +38,8 @@ export function AboutSection() {
           <SectionHeader
             index="01"
             eyebrow="About Me"
-            title="Engineering with calm precision."
-            subtitle="Grounded in Computer Engineering fundamentals, applied AI workflows, and shipping real-world web software."
+            title="Who I am & what I build."
+            subtitle="Computer Engineering undergrad in Pune building web apps, Java software, and AI tools."
           />
         </Reveal>
 
@@ -54,9 +54,9 @@ export function AboutSection() {
 
             <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-5">
               <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                Core Pillars:
+                Focus:
               </span>
-              {['Problem Solving', 'Applied AI', 'Clean OOP', 'Responsive UI/UX'].map(
+              {['Problem Solving', 'Applied AI', 'Core Java', 'UI/UX'].map(
                 (pillar) => (
                   <span
                     key={pillar}

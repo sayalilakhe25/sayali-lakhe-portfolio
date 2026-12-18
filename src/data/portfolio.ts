@@ -46,9 +46,9 @@ export const PROFILE = {
   intro:
     'Building responsive web apps, clean Java software, and practical AI workflows.',
   aboutLead:
-    'I am a Bachelor of Engineering student in Computer Engineering at Savitribai Phule Pune University (2024–2028), focused on building reliable software, user-centered interfaces, and practical AI-assisted systems.',
+    "I'm a Computer Engineering student at Savitribai Phule Pune University (2024–2028) who enjoys building real web apps, Java projects, and useful AI tools.",
   aboutDetails:
-    'Across client web launches, Core Java and full-stack product development at the DYPCOEI Incubation Centre, freelance application builds, and 7 hackathons—including placing 2nd Runner-Up out of 1,500+ participants at Breakpoint Hackathon 2026 and reaching Top 10 college-level selection for Eureka! – IIT Bombay—I focus on turning complex problem statements into clean, shipping solutions.',
+    "I've launched live websites for clients, worked on Java and full-stack e-commerce features at the DYPCOEI Incubation Centre, and built freelance apps. Outside of coursework, I've joined 7 hackathons so far, finishing 2nd Runner-Up out of 1,500+ participants at Breakpoint Hackathon 2026 and making the Top 10 college-level selection for Eureka! at IIT Bombay.",
   email: 'sayalilakhe.work@gmail.com',
   phone: '+91 9637407511',
   phoneHref: 'tel:+919637407511',
@@ -61,7 +61,7 @@ export const HERO_METRICS = [
   { label: 'Full-Stack & AI', detail: 'Web, Java & Applied AI' },
   { label: '7 Hackathons', detail: "2nd Runner-Up · Breakpoint '26" },
   { label: 'Eureka! IIT Bombay', detail: 'Top 10 Selection' },
-  { label: '9.05 CGPA', detail: 'B.E. Computer Engg · SPPU' },
+  { label: 'Cisco AI Intern', detail: 'Applied AI · Virtual Internship' },
 ];
 
 export const EXPERIENCES: ExperienceItem[] = [
