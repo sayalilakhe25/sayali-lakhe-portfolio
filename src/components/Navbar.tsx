@@ -147,11 +147,9 @@ export function Navbar({
             onClick={handleThemeClick}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} pond theme`}
             title={`Switch to ${theme === 'dark' ? 'Morning Pond (Light)' : 'Deep Pond (Dark)'}`}
-            className={`theme-toggle-btn relative overflow-visible inline-flex h-10 w-10 items-center justify-center rounded-full border bg-[var(--bg-surface-solid)] hover:border-[var(--border-strong)] ${
-              theme === 'dark'
-                ? 'border-amber-300/25 text-amber-300'
-                : 'border-sky-700/25 text-sky-800'
-            } ${isSquashing ? 'theme-toggle-squash' : ''}`}
+            className={`theme-toggle-btn relative overflow-visible inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] ${
+              isSquashing ? 'theme-toggle-squash' : ''
+            }`}
           >
             {squashTick > 0 && (
               <span
@@ -170,73 +168,28 @@ export function Navbar({
               key={theme}
               className="theme-icon-pop relative z-10 inline-flex items-center justify-center"
             >
-              {theme === 'dark' ? (
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-[20px] w-[20px]"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  {/* Rising Sun over Ocean Waves */}
-                  <path
-                    d="M7.5 14a4.5 4.5 0 0 1 9 0"
-                    stroke="#fcd34d"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M12 4.2v2.1M5.6 7.6l1.5 1.5M18.4 7.6l-1.5 1.5M3.5 14h1.7M18.8 14h1.7"
-                    stroke="#fcd34d"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M3.5 17.2c1.4-.9 2.8-.9 4.2 0s2.9.9 4.3 0 2.9-.9 4.3 0 2.8.9 4.2 0"
-                    stroke="#67e8f9"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M6.2 20c1.2-.7 2.4-.7 3.6 0s2.4.7 3.6 0 2.4-.7 3.6 0"
-                    stroke="#67e8f9"
-                    strokeWidth="1.55"
-                    strokeLinecap="round"
-                    opacity="0.7"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-[20px] w-[20px]"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  {/* Crescent Moon over Ocean Waves */}
-                  <path
-                    d="M15.6 11.9A4.8 4.8 0 0 1 9.8 6.1a4.8 4.8 0 1 0 5.8 5.8Z"
-                    stroke="#0c4a6e"
-                    strokeWidth="1.85"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    fill="#0c4a6e"
-                    fillOpacity="0.16"
-                  />
-                  <circle cx="16.8" cy="6.2" r="1.15" fill="#0284c7" />
-                  <path
-                    d="M3.5 17.2c1.4-.9 2.8-.9 4.2 0s2.9.9 4.3 0 2.9-.9 4.3 0 2.8.9 4.2 0"
-                    stroke="#0f766e"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M6.2 20c1.2-.7 2.4-.7 3.6 0s2.4.7 3.6 0 2.4-.7 3.6 0"
-                    stroke="#0f766e"
-                    strokeWidth="1.55"
-                    strokeLinecap="round"
-                    opacity="0.7"
-                  />
-                </svg>
-              )}
+              <svg
+                viewBox="0 0 24 24"
+                className="h-[18px] w-[18px]"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="8"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                />
+                <path
+                  d={
+                    theme === 'dark'
+                      ? 'M12 4a8 8 0 0 1 0 16V4Z'
+                      : 'M12 4a8 8 0 0 0 0 16V4Z'
+                  }
+                  fill="currentColor"
+                />
+              </svg>
             </span>
           </button>
 
