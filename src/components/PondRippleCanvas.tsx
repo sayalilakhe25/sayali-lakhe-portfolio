@@ -46,6 +46,8 @@ const FRAGMENT_SHADER_SOURCE = `
   uniform float uTheme; // 0.0 = dark pond, 1.0 = light morning pond
   uniform float uScrollOffset; // smoothed normalized scroll distance
   uniform float uScrollVel; // smoothed signed scroll velocity
+  uniform vec2 uLightAim; // smoothed cursor aim synced with overhead LightRays
+  uniform float uLightPulse; // click light pulse synced with overhead LightRays
   uniform vec4 uRipplesA[18]; // (normX, normY, birthTimeSec, amplitude)
   uniform vec4 uRipplesB[18]; // (speed, waveNumberK, decayRate, packetWidth)
 
@@ -310,10 +312,20 @@ const FRAGMENT_SHADER_SOURCE = `
     float waveFocus = clamp(1.0 + curv * 0.18, 0.45, 2.35);
     float causticFade = smoothstep(1.30, 0.06, radialDist);
 
-    vec3 darkCausticTint  = vec3(0.14, 0.64, 0.80);
-    vec3 lightCausticTint = vec3(0.18, 0.80, 0.90);
+    // Overhead top-center light cone synced with <LightRays /> beam tilt & click pulse
+    float depthFromTop = clamp(1.0 - vUv.y, 0.0, 1.0);
+    float beamCenterX = 0.5 + (uLightAim.x - 0.5) * 0.44 * depthFromTop;
+    float beamWidth = 0.30 + depthFromTop * 0.44;
+    float dxBeam = (vUv.x - beamCenterX) / beamWidth;
+    float topCone = exp(-dxBeam * dxBeam * 1.55) * smoothstep(-0.08, 0.96, vUv.y);
+    float px = (depthFromTop - (1.0 - uLightPulse) * 1.05) / 0.24;
+    float pulseWave = uLightPulse * exp(-px * px);
+    float beamEnergy = clamp(topCone * (1.0 + pulseWave * 0.95), 0.0, 1.65);
+
+    vec3 darkCausticTint  = vec3(0.16, 0.72, 0.88);
+    vec3 lightCausticTint = vec3(0.18, 0.82, 0.92);
     bedColor += mix(darkCausticTint, lightCausticTint, uTheme)
-              * causticPower * waveFocus * causticFade * mix(0.115, 0.125, uTheme);
+              * causticPower * waveFocus * causticFade * (0.58 + beamEnergy * 0.92) * mix(0.125, 0.135, uTheme);
     bedColor -= vec3(0.08, 0.03, 0.01) * (1.0 - causticPower.g) * causticFade * uTheme * 0.14;
 
     // Physical Fresnel reflection using reflected view ray against sky dome
@@ -330,20 +342,21 @@ const FRAGMENT_SHADER_SOURCE = `
     #endif
     vec3 darkSkyReflect = mix(
       vec3(0.045, 0.175, 0.255),
-      vec3(0.20, 0.52, 0.64),
-      clamp(skySampleUv.y * 0.68 + canopyShade * 0.34, 0.0, 1.0)
+      vec3(0.24, 0.58, 0.70),
+      clamp(skySampleUv.y * 0.68 + canopyShade * 0.34 + topCone * 0.22, 0.0, 1.0)
     );
     vec3 lightSkyReflect = mix(
       vec3(0.74, 0.89, 0.95),
       vec3(0.98, 1.0, 1.0),
-      clamp(skySampleUv.y * 0.68 + canopyShade * 0.34, 0.0, 1.0)
+      clamp(skySampleUv.y * 0.68 + canopyShade * 0.34 + topCone * 0.18, 0.0, 1.0)
     );
     vec3 skyReflect = mix(darkSkyReflect, lightSkyReflect, uTheme);
 
     vec3 waterColor = mix(bedColor, skyReflect, clamp(fresnel * mix(0.88, 0.80, uTheme), 0.0, 0.82));
 
-    // 3D directional wave-face volume for BOTH dark and light modes
-    vec2 sunDir2D = normalize(vec2(-0.42, 0.64));
+    // 3D directional wave-face volume driven by overhead top-center light beam
+    vec2 aimTilt = (uLightAim - vec2(0.5, 0.5)) * 0.48;
+    vec2 sunDir2D = normalize(vec2(-aimTilt.x, 0.88 - aimTilt.y * 0.25));
     float sunSlope = dot(N.xy, sunDir2D);
     float slopeMag = clamp(length(N.xy) * 4.2, 0.0, 1.0);
 
@@ -353,7 +366,7 @@ const FRAGMENT_SHADER_SOURCE = `
       vec3(0.012, 0.048, 0.088),
       clamp(max(-sunSlope, 0.0) * 1.45, 0.0, 0.52) * (1.0 - uTheme)
     );
-    waterColor += vec3(0.14, 0.46, 0.56) * max(sunSlope, 0.0) * 0.44 * (1.0 - uTheme);
+    waterColor += vec3(0.16, 0.52, 0.64) * max(sunSlope, 0.0) * (0.34 + beamEnergy * 0.30) * (1.0 - uTheme);
 
     // Light mode sunlit cerulean wave face relief
     waterColor = mix(
@@ -361,16 +374,16 @@ const FRAGMENT_SHADER_SOURCE = `
       vec3(0.07, 0.44, 0.60),
       clamp(slopeMag * 0.36 + max(-sunSlope, 0.0) * 1.32, 0.0, 0.56) * uTheme
     );
-    waterColor += vec3(0.96, 1.0, 1.0) * max(sunSlope, 0.0) * 0.52 * uTheme;
+    waterColor += vec3(0.96, 1.0, 1.0) * max(sunSlope, 0.0) * (0.44 + beamEnergy * 0.24) * uTheme;
 
-    // Translucent volumetric wave-crest subsurface scattering (SSS)
+    // Translucent volumetric wave-crest subsurface scattering (SSS) boosted under top light
     float crestSSS = clamp(max(h, 0.0) * 0.85 + max(sunSlope, 0.0) * 0.55, 0.0, 1.0);
-    vec3 sssTint = mix(vec3(0.05, 0.42, 0.50), vec3(0.08, 0.72, 0.76), uTheme);
-    waterColor += sssTint * crestSSS * mix(0.16, 0.20, uTheme);
+    vec3 sssTint = mix(vec3(0.06, 0.46, 0.56), vec3(0.08, 0.74, 0.78), uTheme);
+    waterColor += sssTint * crestSSS * (0.72 + beamEnergy * 0.55) * mix(0.16, 0.20, uTheme);
 
-    // Natural liquid specular glints broken along wave ridges (no bullseye rings)
-    vec3 lightDir1 = normalize(vec3(-0.38, 0.52, 0.76));
-    vec3 lightDir2 = normalize(vec3(0.44, -0.24, 0.86));
+    // Natural liquid specular glints driven by overhead top-center light source
+    vec3 lightDir1 = normalize(vec3(-aimTilt.x * 0.85, 0.62, 0.74));
+    vec3 lightDir2 = normalize(vec3(aimTilt.x * 0.45, 0.34, 0.92));
 
     vec3 half1 = normalize(lightDir1 + viewDir);
     vec3 half2 = normalize(lightDir2 + viewDir);
@@ -378,27 +391,23 @@ const FRAGMENT_SHADER_SOURCE = `
     float tightGlint = pow(max(dot(N, half1), 0.0001), 92.0) * sparkleBreak;
     float softSheen  = pow(max(dot(N, half2), 0.0001), 26.0);
 
-    vec3 darkGlintColor  = vec3(0.58, 0.94, 0.95);
+    vec3 darkGlintColor  = vec3(0.66, 0.96, 0.98);
     vec3 lightGlintColor = vec3(1.0, 1.0, 1.0);
-    waterColor += mix(darkGlintColor, lightGlintColor, uTheme) * tightGlint * (0.14 + slopeMag * 0.68);
-    waterColor += mix(vec3(0.18, 0.62, 0.74), vec3(0.94, 0.99, 1.0), uTheme)
-                * softSheen * (0.04 + slopeMag * 0.24);
+    waterColor += mix(darkGlintColor, lightGlintColor, uTheme) * tightGlint * (0.14 + slopeMag * 0.68) * (0.52 + beamEnergy * 0.82);
+    waterColor += mix(vec3(0.20, 0.68, 0.80), vec3(0.94, 0.99, 1.0), uTheme)
+                * softSheen * (0.04 + slopeMag * 0.24) * (0.65 + beamEnergy * 0.55);
 
     // Subtle wispy crest-edge foam sheen
     float crestFoam = smoothstep(0.58, 1.05, h + length(N.xy) * 1.1);
-    waterColor += mix(vec3(0.68, 0.92, 0.96), vec3(1.0, 1.0, 1.0), uTheme) * crestFoam * mix(0.08, 0.18, uTheme);
+    waterColor += mix(vec3(0.70, 0.94, 0.98), vec3(1.0, 1.0, 1.0), uTheme) * crestFoam * (0.75 + beamEnergy * 0.45) * mix(0.08, 0.18, uTheme);
 
     // Subtle trough depth shading
     waterColor -= vec3(0.02, 0.05, 0.07) * max(-h, 0.0) * 0.14 * (1.0 - uTheme);
     waterColor -= vec3(0.14, 0.07, 0.03) * max(-h, 0.0) * uTheme * 0.20;
 
-    // Fast loop-free diagonal underwater sunbeams (god-rays) drifting softly downward
-    float rayBandA = sin(vUv.x * 3.8 + vUv.y * 1.4 - uTime * 0.16);
-    float rayBandB = sin(vUv.x * 6.2 + vUv.y * 2.1 + uTime * 0.11);
-    float rayMask = max(0.0, rayBandA * 0.62 + rayBandB * 0.38);
-    float rayFade = smoothstep(0.0, 0.95, vUv.y);
-    float rays = rayMask * rayMask * rayFade;
-    waterColor += mix(vec3(0.08, 0.32, 0.44), vec3(0.68, 0.94, 0.98), uTheme) * rays * mix(0.14, 0.10, uTheme);
+    // Overhead light-beam water pool & wave-surface reaction glow (synced with <LightRays />)
+    waterColor += mix(vec3(0.07, 0.38, 0.50), vec3(0.68, 0.95, 1.0), uTheme)
+                * beamEnergy * (0.13 + slopeMag * 0.22 + pulseWave * 0.18) * mix(1.0, 0.48, uTheme);
 
     gl_FragColor = vec4(clamp(waterColor, 0.0, 1.0), 1.0);
   }
@@ -535,6 +544,11 @@ export function PondRippleCanvas({
     let currentScrollOffset = targetScrollOffset;
     let targetScrollVel = 0;
     let currentScrollVel = 0;
+    let targetLightAimX = 0.5;
+    let targetLightAimY = 0.5;
+    let currentLightAimX = 0.5;
+    let currentLightAimY = 0.5;
+    let lightPulse = 0;
 
     const onScroll = () => {
       const now = performance.now();
@@ -569,6 +583,8 @@ export function PondRippleCanvas({
 
     const onPointerMove = (e: PointerEvent) => {
       if (staticModeRef.current || e.pointerType === 'touch') return;
+      targetLightAimX = Math.max(0, Math.min(1, e.clientX / Math.max(window.innerWidth, 1)));
+      targetLightAimY = Math.max(0, Math.min(1, e.clientY / Math.max(window.innerHeight, 1)));
       const now = performance.now();
       const dx = e.clientX - lastMoveX;
       const dy = e.clientY - lastMoveY;
@@ -595,6 +611,9 @@ export function PondRippleCanvas({
     const onPointerDown = (e: PointerEvent) => {
       if (staticModeRef.current) return;
       lastInteractTime = performance.now();
+      lightPulse = 1.0;
+      targetLightAimX = Math.max(0, Math.min(1, e.clientX / Math.max(window.innerWidth, 1)));
+      targetLightAimY = Math.max(0, Math.min(1, e.clientY / Math.max(window.innerHeight, 1)));
 
       const nx = e.clientX / Math.max(window.innerWidth, 1);
       const ny = e.clientY / Math.max(window.innerHeight, 1);
@@ -661,6 +680,8 @@ export function PondRippleCanvas({
           const uTheme = gl.getUniformLocation(program, 'uTheme');
           const uScrollOffset = gl.getUniformLocation(program, 'uScrollOffset');
           const uScrollVel = gl.getUniformLocation(program, 'uScrollVel');
+          const uLightAim = gl.getUniformLocation(program, 'uLightAim');
+          const uLightPulse = gl.getUniformLocation(program, 'uLightPulse');
           const uRipplesALoc = gl.getUniformLocation(program, 'uRipplesA[0]');
           const uRipplesBLoc = gl.getUniformLocation(program, 'uRipplesB[0]');
 
@@ -728,6 +749,9 @@ export function PondRippleCanvas({
                 : currentScrollOffset + (targetScrollOffset - currentScrollOffset) * 0.13;
               currentScrollVel += (targetScrollVel - currentScrollVel) * 0.2;
               targetScrollVel *= 0.86;
+              currentLightAimX += (targetLightAimX - currentLightAimX) * 0.1;
+              currentLightAimY += (targetLightAimY - currentLightAimY) * 0.1;
+              lightPulse = lightPulse > 0.004 ? lightPulse * 0.945 : 0;
 
               if (isStatic) {
                 if (!wasStatic || !themeSettled || !scrollSettled || needsStaticDraw) {
@@ -739,6 +763,8 @@ export function PondRippleCanvas({
                   gl.uniform1f(uTheme, currentThemeVal);
                   if (uScrollOffset) gl.uniform1f(uScrollOffset, currentScrollOffset);
                   if (uScrollVel) gl.uniform1f(uScrollVel, 0);
+                  if (uLightAim) gl.uniform2f(uLightAim, 0.5, 0.5);
+                  if (uLightPulse) gl.uniform1f(uLightPulse, 0);
                   if (uRipplesALoc) gl.uniform4fv(uRipplesALoc, ripplesA);
                   if (uRipplesBLoc) gl.uniform4fv(uRipplesBLoc, ripplesB);
                   gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -771,6 +797,8 @@ export function PondRippleCanvas({
                 gl.uniform1f(uTheme, currentThemeVal);
                 if (uScrollOffset) gl.uniform1f(uScrollOffset, currentScrollOffset);
                 if (uScrollVel) gl.uniform1f(uScrollVel, currentScrollVel);
+                if (uLightAim) gl.uniform2f(uLightAim, currentLightAimX, currentLightAimY);
+                if (uLightPulse) gl.uniform1f(uLightPulse, lightPulse);
                 if (uRipplesALoc) gl.uniform4fv(uRipplesALoc, ripplesA);
                 if (uRipplesBLoc) gl.uniform4fv(uRipplesBLoc, ripplesB);
                 gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -817,6 +845,8 @@ export function PondRippleCanvas({
               gl.uniform1f(uTheme, currentThemeVal);
               if (uScrollOffset) gl.uniform1f(uScrollOffset, currentScrollOffset);
               if (uScrollVel) gl.uniform1f(uScrollVel, staticModeRef.current ? 0 : currentScrollVel);
+              if (uLightAim) gl.uniform2f(uLightAim, currentLightAimX, currentLightAimY);
+              if (uLightPulse) gl.uniform1f(uLightPulse, lightPulse);
               if (uRipplesALoc) gl.uniform4fv(uRipplesALoc, ripplesA);
               if (uRipplesBLoc) gl.uniform4fv(uRipplesBLoc, ripplesB);
               gl.drawArrays(gl.TRIANGLES, 0, 6);

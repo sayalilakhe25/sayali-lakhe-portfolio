@@ -7,6 +7,7 @@ import { useScrollSpy } from './hooks/useScrollSpy';
 import { PondTheme, useTheme } from './hooks/useTheme';
 import { PondRippleCanvas } from './components/PondRippleCanvas';
 import { PondFishCanvas } from './components/PondFishCanvas';
+import { LightRays } from './components/LightRays';
 import { Preloader } from './components/Preloader';
 import { RippleCursor } from './components/RippleCursor';
 import { Navbar } from './components/Navbar';
@@ -170,6 +171,38 @@ export function App() {
         reducedMotion={reducedMotion}
         calmWater={calmWater}
       />
+
+      {/* Overhead Volumetric Light Rays from Top-Center */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-[2] pointer-events-none select-none"
+        style={{
+          mixBlendMode: 'screen',
+          transform: 'translateZ(0)',
+        }}
+      >
+        <LightRays
+          raysOrigin="top-center"
+          raysColor={theme === 'dark' ? '#6ee7e7' : '#e6fbff'}
+          raysSpeed={calmWater || reducedMotion ? 0 : 0.9}
+          lightSpread={0.62}
+          rayLength={2.45}
+          rayDensity={1.15}
+          raySharpness={0.34}
+          glow={theme === 'dark' ? 0.62 : 0.48}
+          haze={0.26}
+          atmosphere={theme === 'dark' ? 0.85 : 0.35}
+          intensity={theme === 'dark' ? 0.92 : 0.82}
+          fadeDistance={1.05}
+          saturation={theme === 'dark' ? 1.05 : 0.7}
+          followMouse={!calmWater && !reducedMotion}
+          mouseInfluence={0.14}
+          cursorShadow={!calmWater && !reducedMotion}
+          clickPulse={!calmWater && !reducedMotion}
+          opacity={theme === 'dark' ? 0.62 : 0.44}
+          maxDevicePixelRatio={1.25}
+        />
+      </div>
 
       {/* Desktop Minimal Ripple Ring Cursor */}
       <RippleCursor enabled={!reducedMotion && !calmWater} />
