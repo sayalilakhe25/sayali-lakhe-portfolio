@@ -14,7 +14,7 @@ export interface PondShark {
   wanderX: number;
   wanderY: number;
   wanderTimer: number;
-  lanePhase: number;
+  sidePhase: number;
   calmBoostTimer: number;
   segBaseX: number[];
   segBaseY: number[];
@@ -37,24 +37,31 @@ export interface PondShark {
   };
 }
 
-const SEGMENTS = 14;
+const SEGMENTS = 16;
 
+// Authentic requiem/reef shark silhouette (rounded-pointed rostrum -> muscular pectoral girdle -> keeled peduncle)
 const SHARK_WIDTH_WEIGHTS = [
-  0.20, // sleek pointed snout
-  0.54, // rostrum widening
-  0.84, // gill region
-  1.00, // muscular shoulders
+  0.24, // rounded-pointed snout tip
+  0.52, // rostrum
+  0.76, // eye/spiracle zone
+  0.94, // gill slits
+  1.00, // muscular pectoral girdle
   0.96, // anterior dorsal trunk
-  0.87, // mid trunk
-  0.74, // posterior dorsal
-  0.60, // pelvic region
-  0.46, // rear taper
-  0.34, // lower body
+  0.88, // mid trunk
+  0.78, // posterior dorsal
+  0.66, // pelvic region
+  0.54, // rear trunk
+  0.42, // lower body
+  0.32, // pre-tail taper
   0.24, // tail stock
   0.17, // pre-caudal pit
   0.13, // caudal peduncle
-  0.10, // tail fin root
+  0.10, // fin root
 ];
+
+// Shared bonded-couple lead-swapping state
+let coupleTimer = 15.0;
+let leaderIndex = 0; // 0 = female leads initially, swaps smoothly with male
 
 function wrapAngle(a: number): number {
   let out = a;
@@ -85,8 +92,8 @@ function makeShark(
   isMobile: boolean
 ): PondShark {
   const isFemale = sex === 'female';
-  const size = isFemale ? (isMobile ? 104 : 146) : isMobile ? 90 : 126;
-  const halfWidth = size * (isFemale ? 0.118 : 0.102);
+  const size = isFemale ? (isMobile ? 108 : 156) : isMobile ? 94 : 134;
+  const halfWidth = size * (isFemale ? 0.120 : 0.104);
   const segLen = size / (SEGMENTS - 1);
 
   const shark: PondShark = {
@@ -97,13 +104,13 @@ function makeShark(
     turnRate: 0,
     speed: 36,
     size,
-    depth: isFemale ? 0.68 : 0.75,
-    swimPhase: isFemale ? 0.4 : 2.9,
+    depth: isFemale ? 0.66 : 0.72,
+    swimPhase: isFemale ? 0.4 : 2.3,
     tailAmp: size * 0.072,
     wanderX: x + Math.cos(angle) * 260,
     wanderY: y + Math.sin(angle) * 140,
-    wanderTimer: 4.0 + Math.random() * 3.0,
-    lanePhase: isFemale ? 0.0 : Math.PI,
+    wanderTimer: 4.5 + Math.random() * 3.0,
+    sidePhase: isFemale ? 0.0 : Math.PI * 0.5,
     calmBoostTimer: 0,
     segBaseX: new Array(SEGMENTS).fill(0),
     segBaseY: new Array(SEGMENTS).fill(0),
@@ -113,30 +120,31 @@ function makeShark(
     widthProfile: SHARK_WIDTH_WEIGHTS.map((w) => halfWidth * w),
     palette: isFemale
       ? {
-          dorsalDark: '#29495c',
-          dorsalLight: '#34576b',
-          flankDark: '#527386',
-          flankLight: '#66889b',
-          finRootDark: 'rgba(38, 68, 86, 0.92)',
-          finRootLight: 'rgba(48, 82, 102, 0.90)',
-          finTipDark: 'rgba(18, 38, 52, 0.24)',
-          finTipLight: 'rgba(28, 56, 74, 0.22)',
-          gillDark: 'rgba(8, 22, 32, 0.34)',
-          gillLight: 'rgba(12, 30, 42, 0.32)',
-          eye: 'rgba(8, 20, 28, 0.72)',
+          dorsalDark: '#214054',
+          dorsalLight: '#2d5268',
+          flankDark: '#4d7388',
+          flankLight: '#60869b',
+          finRootDark: 'rgba(34, 64, 84, 0.92)',
+          finRootLight: 'rgba(46, 80, 102, 0.90)',
+          // Subtle darker reef-shark fin tips fading gracefully
+          finTipDark: 'rgba(10, 22, 32, 0.36)',
+          finTipLight: 'rgba(16, 34, 48, 0.34)',
+          gillDark: 'rgba(6, 18, 28, 0.36)',
+          gillLight: 'rgba(10, 26, 38, 0.32)',
+          eye: 'rgba(8, 20, 28, 0.74)',
         }
       : {
-          dorsalDark: '#355364',
-          dorsalLight: '#426476',
-          flankDark: '#628192',
-          flankLight: '#7695a6',
-          finRootDark: 'rgba(48, 76, 92, 0.90)',
-          finRootLight: 'rgba(58, 90, 108, 0.88)',
-          finTipDark: 'rgba(22, 42, 54, 0.24)',
-          finTipLight: 'rgba(34, 62, 78, 0.22)',
-          gillDark: 'rgba(8, 22, 32, 0.32)',
-          gillLight: 'rgba(12, 30, 42, 0.30)',
-          eye: 'rgba(8, 20, 28, 0.72)',
+          dorsalDark: '#2c4c5e',
+          dorsalLight: '#385e72',
+          flankDark: '#5b7f92',
+          flankLight: '#7092a4',
+          finRootDark: 'rgba(42, 72, 90, 0.90)',
+          finRootLight: 'rgba(54, 88, 108, 0.88)',
+          finTipDark: 'rgba(12, 26, 36, 0.36)',
+          finTipLight: 'rgba(20, 40, 52, 0.34)',
+          gillDark: 'rgba(6, 18, 28, 0.34)',
+          gillLight: 'rgba(10, 26, 38, 0.30)',
+          eye: 'rgba(8, 20, 28, 0.74)',
         },
   };
 
@@ -149,9 +157,24 @@ export function createSharkPair(
   viewH: number,
   isMobile: boolean
 ): PondShark[] {
-  // Start both sharks in wide separate lanes (never tailgating)
-  const female = makeShark('female', viewW * 0.30, viewH * 0.56, -0.15, isMobile);
-  const male = makeShark('male', viewW * 0.74, viewH * 0.42, Math.PI + 0.22, isMobile);
+  coupleTimer = 14.0 + Math.random() * 6.0;
+  leaderIndex = 0;
+
+  // Bonded couple starting in graceful staggered side-by-side echelon formation
+  const fx = viewW * (isMobile ? 0.50 : 0.48);
+  const fy = viewH * 0.56;
+  const startAngle = -0.14;
+  const trail = isMobile ? 54 : 74;
+  const flank = isMobile ? 42 : 58;
+
+  const female = makeShark('female', fx, fy, startAngle, isMobile);
+  const male = makeShark(
+    'male',
+    fx - Math.cos(startAngle) * trail - Math.sin(startAngle) * flank,
+    fy - Math.sin(startAngle) * trail + Math.cos(startAngle) * flank,
+    startAngle + 0.04,
+    isMobile
+  );
   return [female, male];
 }
 
@@ -162,7 +185,7 @@ export function nudgeSharksOnClick(sharks: PondShark[], cx: number, cy: number) 
     const dist = Math.hypot(dx, dy);
     if (dist < 130 && dist > 1) {
       const away = Math.atan2(dy, dx);
-      shark.angle += wrapAngle(away - shark.angle) * 0.24;
+      shark.angle += wrapAngle(away - shark.angle) * 0.22;
       shark.calmBoostTimer = 1.4;
     }
   }
@@ -182,8 +205,8 @@ export function repositionSharksIfOut(
     ) {
       resetSharkSpine(
         shark,
-        viewW * (shark.sex === 'female' ? 0.30 : 0.72),
-        viewH * (shark.sex === 'female' ? 0.48 : 0.62),
+        viewW * (shark.sex === 'female' ? 0.46 : 0.36),
+        viewH * (shark.sex === 'female' ? 0.50 : 0.62),
         shark.angle
       );
     }
@@ -209,7 +232,8 @@ function updateSharkSpine(
     const dy = shark.segBaseY[i] - py;
     let backAngle = Math.atan2(dy, dx);
     const idealBack = prevHeading + Math.PI;
-    const segStiff = i < 6 ? 0.56 : 0.34;
+    // Muscular stiff anterior torso + fluid sweeping rear half
+    const segStiff = i < 7 ? 0.58 : 0.34;
     backAngle += wrapAngle(idealBack - backAngle) * stiffness * segStiff;
 
     shark.segBaseX[i] = px + Math.cos(backAngle) * shark.segLen;
@@ -264,10 +288,23 @@ export function updateSharkPair(
   const scrollActivity = Math.min(1, absVel / 750);
   const isScrollingDown = scrollVel > 25;
   const isScrollingUp = scrollVel < -25;
-  const sepMin = isMobile ? 140 : 220;
-  const pad = isMobile ? 56 : 86;
+  const pad = isMobile ? 54 : 84;
 
-  // Partial water parallax drift so both sharks respond immediately to scroll
+  // Bonded couple periodically trades the lead (every 14–20s)
+  coupleTimer -= dt;
+  if (coupleTimer <= 0) {
+    leaderIndex = leaderIndex === 0 ? 1 : 0;
+    coupleTimer = 14.0 + Math.random() * 6.0;
+    const nextLeader = sharks[leaderIndex];
+    nextLeader.wanderX = viewW * (0.16 + Math.random() * 0.68);
+    nextLeader.wanderY = viewH * (0.20 + Math.random() * 0.60);
+    nextLeader.wanderTimer = 5.5 + Math.random() * 3.5;
+  }
+
+  const leader = sharks[leaderIndex];
+  const partner = sharks[leaderIndex === 0 ? 1 : 0];
+
+  // Partial water parallax drift so both sharks immediately follow vertical scroll
   const driftY = Math.max(-60, Math.min(60, -scrollDelta * 0.34));
   for (const shark of sharks) {
     shark.calmBoostTimer = Math.max(0, shark.calmBoostTimer - dt);
@@ -280,73 +317,119 @@ export function updateSharkPair(
     }
   }
 
-  // Independent wide cruise lanes (swap gently over time) so sharks never tailgate
-  for (let i = 0; i < sharks.length; i++) {
-    const shark = sharks[i];
-    const other = sharks[i === 0 ? 1 : 0];
-    shark.lanePhase += dt * 0.045;
-    const preferRight = Math.sin(shark.lanePhase) >= 0;
-
-    shark.wanderTimer -= dt;
-    const nearTarget = Math.hypot(shark.wanderX - shark.x, shark.wanderY - shark.y) < 120;
-    if (shark.wanderTimer <= 0 || nearTarget) {
-      const minX = preferRight ? 0.44 : 0.14;
-      const maxX = preferRight ? 0.86 : 0.56;
-      shark.wanderX = viewW * (minX + Math.random() * (maxX - minX));
-      shark.wanderY = viewH * (0.18 + Math.random() * 0.64);
-      shark.wanderTimer = 5.5 + Math.random() * 4.5;
-    }
-
-    let targetX = shark.wanderX;
-    let targetY = shark.wanderY;
-
-    if (isScrollingDown) {
-      targetY = viewH * (shark.sex === 'female' ? 0.64 : 0.72);
-      targetX = shark.wanderX;
-    } else if (isScrollingUp) {
-      targetY = viewH * (shark.sex === 'female' ? 0.28 : 0.36);
-      targetX = shark.wanderX;
-    }
-
-    let steerX = Math.cos(Math.atan2(targetY - shark.y, targetX - shark.x));
-    let steerY = Math.sin(Math.atan2(targetY - shark.y, targetX - shark.x));
-
-    // Strong smooth separation so male & female stay in distinct independent water
-    const sdx = shark.x - other.x;
-    const sdy = shark.y - other.y;
-    const sDist = Math.hypot(sdx, sdy);
-    if (sDist < sepMin && sDist > 1) {
-      const push = ((sepMin - sDist) / sepMin) * 2.4;
-      steerX += (sdx / sDist) * push;
-      steerY += (sdy / sDist) * push;
-    }
-
-    if (shark.x < pad) steerX += ((pad - shark.x) / pad) * 2.3;
-    if (shark.x > viewW - pad) steerX -= ((shark.x - (viewW - pad)) / pad) * 2.3;
-    if (shark.y < pad) steerY += ((pad - shark.y) / pad) * 2.3;
-    if (shark.y > viewH - pad) steerY -= ((shark.y - (viewH - pad)) / pad) * 2.3;
-
-    const turnCap = ((shark.sex === 'female' ? 0.72 : 0.78) + scrollActivity * 0.95) * dt;
-    const diff = wrapAngle(Math.atan2(steerY, steerX) - shark.angle);
-    const applied = Math.max(-turnCap, Math.min(turnCap, diff));
-    shark.angle += applied;
-    shark.turnRate += ((dt > 0.001 ? applied / dt : 0) - shark.turnRate) * (1 - Math.exp(-5.0 * dt));
-
-    const baseSpeed =
-      (shark.sex === 'female' ? 30 : 34) + (Math.sin(shark.swimPhase * 0.14) * 0.5 + 0.5) * 14;
-    const scrollSpeed = 85 + scrollActivity * 50;
-    let targetSpeed =
-      scrollActivity > 0.04
-        ? Math.max(baseSpeed, scrollSpeed * (0.65 + scrollActivity * 0.35))
-        : baseSpeed;
-    if (shark.calmBoostTimer > 0) targetSpeed = Math.max(targetSpeed, 68);
-    targetSpeed *= Math.max(0.65, speedScale);
-
-    shark.speed += (targetSpeed - shark.speed) * (1 - Math.exp(-2.8 * dt));
-    shark.x += Math.cos(shark.angle) * shark.speed * dt;
-    shark.y += Math.sin(shark.angle) * shark.speed * dt;
-    updateSharkSpine(shark, dt, scrollActivity, speedScale);
+  // Leader carves majestic oceanic arcs & follows scroll direction
+  leader.wanderTimer -= dt;
+  if (
+    leader.wanderTimer <= 0 ||
+    Math.hypot(leader.wanderX - leader.x, leader.wanderY - leader.y) < 120
+  ) {
+    leader.wanderX = viewW * (0.14 + Math.random() * 0.72);
+    leader.wanderY = viewH * (0.20 + Math.random() * 0.60);
+    leader.wanderTimer = 5.0 + Math.random() * 4.5;
   }
+
+  let lTargetX = leader.wanderX;
+  let lTargetY = leader.wanderY;
+  if (isScrollingDown) {
+    lTargetY = viewH * 0.64;
+  } else if (isScrollingUp) {
+    lTargetY = viewH * 0.30;
+  }
+
+  let lSteerX = Math.cos(Math.atan2(lTargetY - leader.y, lTargetX - leader.x));
+  let lSteerY = Math.sin(Math.atan2(lTargetY - leader.y, lTargetX - leader.x));
+
+  if (leader.x < pad) lSteerX += ((pad - leader.x) / pad) * 2.3;
+  if (leader.x > viewW - pad) lSteerX -= ((leader.x - (viewW - pad)) / pad) * 2.3;
+  if (leader.y < pad) lSteerY += ((pad - leader.y) / pad) * 2.3;
+  if (leader.y > viewH - pad) lSteerY -= ((leader.y - (viewH - pad)) / pad) * 2.3;
+
+  const lTurnCap = (0.72 + scrollActivity * 0.95) * dt;
+  const lDiff = wrapAngle(Math.atan2(lSteerY, lSteerX) - leader.angle);
+  const lApplied = Math.max(-lTurnCap, Math.min(lTurnCap, lDiff));
+  leader.angle += lApplied;
+  leader.turnRate += ((dt > 0.001 ? lApplied / dt : 0) - leader.turnRate) * (1 - Math.exp(-5.0 * dt));
+
+  const lBaseSpeed = 32 + (Math.sin(leader.swimPhase * 0.14) * 0.5 + 0.5) * 14;
+  const scrollSpeed = 85 + scrollActivity * 50;
+  let lTargetSpeed =
+    scrollActivity > 0.04
+      ? Math.max(lBaseSpeed, scrollSpeed * (0.65 + scrollActivity * 0.35))
+      : lBaseSpeed;
+  if (leader.calmBoostTimer > 0) lTargetSpeed = Math.max(lTargetSpeed, 68);
+  lTargetSpeed *= Math.max(0.65, speedScale);
+
+  leader.speed += (lTargetSpeed - leader.speed) * (1 - Math.exp(-2.8 * dt));
+  leader.x += Math.cos(leader.angle) * leader.speed * dt;
+  leader.y += Math.sin(leader.angle) * leader.speed * dt;
+  updateSharkSpine(leader, dt, scrollActivity, speedScale);
+
+  // Partner follows gracefully like a bonded couple in staggered side-by-side echelon
+  partner.sidePhase += dt * 0.14;
+  const sideSign = Math.sin(partner.sidePhase) >= 0 ? 1 : -1;
+  const trailDist = isMobile ? 54 : 74;
+  const flankDist = (isMobile ? 42 : 58) * (0.78 + 0.22 * Math.abs(Math.sin(partner.sidePhase)));
+
+  let pTargetX =
+    leader.x -
+    Math.cos(leader.angle) * trailDist -
+    Math.sin(leader.angle) * flankDist * sideSign;
+  let pTargetY =
+    leader.y -
+    Math.sin(leader.angle) * trailDist +
+    Math.cos(leader.angle) * flankDist * sideSign;
+
+  if (isScrollingDown) {
+    pTargetY = Math.max(viewH * 0.54, Math.min(viewH * 0.78, pTargetY));
+  } else if (isScrollingUp) {
+    pTargetY = Math.max(viewH * 0.22, Math.min(viewH * 0.46, pTargetY));
+  }
+
+  let pSteerX = Math.cos(Math.atan2(pTargetY - partner.y, pTargetX - partner.x));
+  let pSteerY = Math.sin(Math.atan2(pTargetY - partner.y, pTargetX - partner.x));
+
+  // Mirror leader heading subtly once close to the echelon slot for synchronized grace
+  const distToSlot = Math.hypot(pTargetX - partner.x, pTargetY - partner.y);
+  if (distToSlot < 110) {
+    const syncWeight = (1 - distToSlot / 110) * 0.7;
+    pSteerX += Math.cos(leader.angle) * syncWeight;
+    pSteerY += Math.sin(leader.angle) * syncWeight;
+  }
+
+  // Smooth collision cushion so bodies never overlap
+  const sepMin = isMobile ? 52 : 64;
+  const sdx = partner.x - leader.x;
+  const sdy = partner.y - leader.y;
+  const sDist = Math.hypot(sdx, sdy);
+  if (sDist < sepMin && sDist > 1) {
+    const push = ((sepMin - sDist) / sepMin) * 2.1;
+    pSteerX += (sdx / sDist) * push;
+    pSteerY += (sdy / sDist) * push;
+  }
+
+  if (partner.x < pad) pSteerX += ((pad - partner.x) / pad) * 2.2;
+  if (partner.x > viewW - pad) pSteerX -= ((partner.x - (viewW - pad)) / pad) * 2.2;
+  if (partner.y < pad) pSteerY += ((pad - partner.y) / pad) * 2.2;
+  if (partner.y > viewH - pad) pSteerY -= ((partner.y - (viewH - pad)) / pad) * 2.2;
+
+  const pTurnCap = (0.86 + scrollActivity * 1.0) * dt;
+  const pDiff = wrapAngle(Math.atan2(pSteerY, pSteerX) - partner.angle);
+  const pApplied = Math.max(-pTurnCap, Math.min(pTurnCap, pDiff));
+  partner.angle += pApplied;
+  partner.turnRate += ((dt > 0.001 ? pApplied / dt : 0) - partner.turnRate) * (1 - Math.exp(-5.0 * dt));
+
+  const catchup = Math.min(34, distToSlot * 0.22);
+  let pTargetSpeed =
+    scrollActivity > 0.04
+      ? Math.max(lTargetSpeed * 0.92, scrollSpeed * (0.65 + scrollActivity * 0.35) + catchup * 0.25)
+      : Math.min(58, lBaseSpeed * 0.92 + catchup);
+  if (partner.calmBoostTimer > 0) pTargetSpeed = Math.max(pTargetSpeed, 72);
+  pTargetSpeed *= Math.max(0.65, speedScale);
+
+  partner.speed += (pTargetSpeed - partner.speed) * (1 - Math.exp(-3.2 * dt));
+  partner.x += Math.cos(partner.angle) * partner.speed * dt;
+  partner.y += Math.sin(partner.angle) * partner.speed * dt;
+  updateSharkSpine(partner, dt, scrollActivity, speedScale);
 }
 
 function getSharkNormals(shark: PondShark): { nx: number[]; ny: number[] } {
@@ -390,8 +473,8 @@ function traceSharkBody(
 
   const headX = Math.cos(shark.angle);
   const headY = Math.sin(shark.angle);
-  const snoutX = shark.renderX[0] + headX * (shark.size * 0.088) + offsetX;
-  const snoutY = shark.renderY[0] + headY * (shark.size * 0.088) + offsetY;
+  const snoutX = shark.renderX[0] + headX * (shark.size * 0.072) + offsetX;
+  const snoutY = shark.renderY[0] + headY * (shark.size * 0.072) + offsetY;
 
   ctx.beginPath();
   ctx.moveTo(snoutX, snoutY);
@@ -419,21 +502,21 @@ function drawScythePectorals(
   shadowColor?: string
 ) {
   const isFemale = shark.sex === 'female';
-  const finLen = shark.size * (isFemale ? 0.27 : 0.25);
+  const finLen = shark.size * (isFemale ? 0.275 : 0.255);
   const backX = -Math.cos(shark.angle);
   const backY = -Math.sin(shark.angle);
 
   for (const side of [-1, 1] as const) {
-    const rootX = shark.renderX[3] + nx[3] * (shark.widthProfile[3] * 0.74 * side) + offsetX;
-    const rootY = shark.renderY[3] + ny[3] * (shark.widthProfile[3] * 0.74 * side) + offsetY;
-    const tipX = rootX + backX * (finLen * 0.64) + nx[3] * (finLen * 0.86 * side);
-    const tipY = rootY + backY * (finLen * 0.64) + ny[3] * (finLen * 0.86 * side);
-    const leadingCtrlX = rootX + backX * (finLen * 0.10) + nx[3] * (finLen * 0.62 * side);
-    const leadingCtrlY = rootY + backY * (finLen * 0.10) + ny[3] * (finLen * 0.62 * side);
-    const trailingCtrlX = rootX + backX * (finLen * 0.66) + nx[3] * (finLen * 0.30 * side);
-    const trailingCtrlY = rootY + backY * (finLen * 0.66) + ny[3] * (finLen * 0.30 * side);
-    const rearX = shark.renderX[5] + nx[5] * (shark.widthProfile[5] * 0.70 * side) + offsetX;
-    const rearY = shark.renderY[5] + ny[5] * (shark.widthProfile[5] * 0.70 * side) + offsetY;
+    const rootX = shark.renderX[4] + nx[4] * (shark.widthProfile[4] * 0.72 * side) + offsetX;
+    const rootY = shark.renderY[4] + ny[4] * (shark.widthProfile[4] * 0.72 * side) + offsetY;
+    const tipX = rootX + backX * (finLen * 0.64) + nx[4] * (finLen * 0.86 * side);
+    const tipY = rootY + backY * (finLen * 0.64) + ny[4] * (finLen * 0.86 * side);
+    const leadingCtrlX = rootX + backX * (finLen * 0.10) + nx[4] * (finLen * 0.62 * side);
+    const leadingCtrlY = rootY + backY * (finLen * 0.10) + ny[4] * (finLen * 0.62 * side);
+    const trailingCtrlX = rootX + backX * (finLen * 0.66) + nx[4] * (finLen * 0.30 * side);
+    const trailingCtrlY = rootY + backY * (finLen * 0.66) + ny[4] * (finLen * 0.30 * side);
+    const rearX = shark.renderX[6] + nx[6] * (shark.widthProfile[6] * 0.68 * side) + offsetX;
+    const rearY = shark.renderY[6] + ny[6] * (shark.widthProfile[6] * 0.68 * side) + offsetY;
 
     ctx.beginPath();
     ctx.moveTo(rootX, rootY);
@@ -445,9 +528,9 @@ function drawScythePectorals(
       ctx.fillStyle = shadowColor;
       ctx.fill();
     } else {
-      // Seamless root-to-tip gradient with ZERO cartoon outline stroke
       const grad = ctx.createLinearGradient(rootX, rootY, tipX, tipY);
       grad.addColorStop(0, isLight ? shark.palette.finRootLight : shark.palette.finRootDark);
+      grad.addColorStop(0.75, isLight ? shark.palette.finRootLight : shark.palette.finRootDark);
       grad.addColorStop(1, isLight ? shark.palette.finTipLight : shark.palette.finTipDark);
       ctx.fillStyle = grad;
       ctx.fill();
@@ -467,12 +550,12 @@ function drawSharkPelvicAndClaspers(
   const finLen = shark.size * 0.105;
 
   for (const side of [-1, 1] as const) {
-    const rootX = shark.renderX[7] + nx[7] * (shark.widthProfile[7] * 0.74 * side);
-    const rootY = shark.renderY[7] + ny[7] * (shark.widthProfile[7] * 0.74 * side);
-    const tipX = rootX + backX * (finLen * 0.68) + nx[7] * (finLen * 0.72 * side);
-    const tipY = rootY + backY * (finLen * 0.68) + ny[7] * (finLen * 0.72 * side);
-    const rearX = shark.renderX[8] + nx[8] * (shark.widthProfile[8] * 0.68 * side);
-    const rearY = shark.renderY[8] + ny[8] * (shark.widthProfile[8] * 0.68 * side);
+    const rootX = shark.renderX[8] + nx[8] * (shark.widthProfile[8] * 0.72 * side);
+    const rootY = shark.renderY[8] + ny[8] * (shark.widthProfile[8] * 0.72 * side);
+    const tipX = rootX + backX * (finLen * 0.68) + nx[8] * (finLen * 0.72 * side);
+    const tipY = rootY + backY * (finLen * 0.68) + ny[8] * (finLen * 0.72 * side);
+    const rearX = shark.renderX[9] + nx[9] * (shark.widthProfile[9] * 0.66 * side);
+    const rearY = shark.renderY[9] + ny[9] * (shark.widthProfile[9] * 0.66 * side);
 
     const grad = ctx.createLinearGradient(rootX, rootY, tipX, tipY);
     grad.addColorStop(0, isLight ? shark.palette.finRootLight : shark.palette.finRootDark);
@@ -481,8 +564,8 @@ function drawSharkPelvicAndClaspers(
     ctx.beginPath();
     ctx.moveTo(rootX, rootY);
     ctx.quadraticCurveTo(
-      rootX + backX * (finLen * 0.25) + nx[7] * (finLen * 0.62 * side),
-      rootY + backY * (finLen * 0.25) + ny[7] * (finLen * 0.62 * side),
+      rootX + backX * (finLen * 0.25) + nx[8] * (finLen * 0.62 * side),
+      rootY + backY * (finLen * 0.25) + ny[8] * (finLen * 0.62 * side),
       tipX,
       tipY
     );
@@ -494,13 +577,13 @@ function drawSharkPelvicAndClaspers(
     // Subtle biologically accurate paired pelvic claspers on the male shark
     if (shark.sex === 'male') {
       const clasperLen = shark.size * 0.062;
-      const cStartX = shark.renderX[8] + nx[8] * (shark.widthProfile[8] * 0.54 * side);
-      const cStartY = shark.renderY[8] + ny[8] * (shark.widthProfile[8] * 0.54 * side);
+      const cStartX = shark.renderX[9] + nx[9] * (shark.widthProfile[9] * 0.54 * side);
+      const cStartY = shark.renderY[9] + ny[9] * (shark.widthProfile[9] * 0.54 * side);
       ctx.beginPath();
       ctx.moveTo(cStartX, cStartY);
       ctx.lineTo(
-        cStartX + backX * clasperLen + nx[8] * (clasperLen * 0.12 * side),
-        cStartY + backY * clasperLen + ny[8] * (clasperLen * 0.12 * side)
+        cStartX + backX * clasperLen + nx[9] * (clasperLen * 0.12 * side),
+        cStartY + backY * clasperLen + ny[9] * (clasperLen * 0.12 * side)
       );
       ctx.strokeStyle = isLight ? shark.palette.finRootLight : shark.palette.finRootDark;
       ctx.lineWidth = Math.max(1.5, shark.size * 0.015);
@@ -530,9 +613,8 @@ function drawHeterocercalTail(
 
   const bx = shark.renderX[baseIdx] + offsetX;
   const by = shark.renderY[baseIdx] + offsetY;
-  const whip = Math.sin(shark.swimPhase - 4.7) * (shark.tailAmp * 0.72);
+  const whip = Math.sin(shark.swimPhase - 4.7) * (shark.tailAmp * 0.70);
 
-  // Sleeker realistic heterocercal crescent tail proportions
   const upperLen = shark.size * 0.28;
   const upperSpread = shark.size * 0.115;
   const lowerLen = shark.size * 0.175;
@@ -568,21 +650,22 @@ function drawHeterocercalTail(
   } else {
     const grad = ctx.createLinearGradient(bx, by, bx + tx * upperLen, by + ty * upperLen);
     grad.addColorStop(0, isLight ? shark.palette.finRootLight : shark.palette.finRootDark);
+    grad.addColorStop(0.75, isLight ? shark.palette.finRootLight : shark.palette.finRootDark);
     grad.addColorStop(1, isLight ? shark.palette.finTipLight : shark.palette.finTipDark);
     ctx.fillStyle = grad;
     ctx.fill();
   }
 }
 
-function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, isLight: boolean) {
+function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, timeSec: number, isLight: boolean) {
   const { nx, ny } = getSharkNormals(shark);
-  const baseAlpha = isLight ? 0.64 : 0.68;
+  const baseAlpha = isLight ? 0.66 : 0.72;
 
   // Pass 1: Diffused 2-layer bottom cast shadow (zero shadowBlur)
   const shX = 20 * shark.depth;
   const shY = 28 * shark.depth;
-  const outerShadow = isLight ? 'rgba(6, 42, 56, 0.08)' : 'rgba(2, 10, 16, 0.16)';
-  const innerShadow = isLight ? 'rgba(6, 42, 56, 0.13)' : 'rgba(2, 10, 16, 0.28)';
+  const outerShadow = isLight ? 'rgba(6, 42, 58, 0.08)' : 'rgba(2, 10, 18, 0.16)';
+  const innerShadow = isLight ? 'rgba(6, 42, 58, 0.14)' : 'rgba(2, 10, 18, 0.28)';
 
   ctx.save();
   ctx.globalAlpha = baseAlpha * 0.78;
@@ -596,23 +679,23 @@ function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, isLight: boo
   drawHeterocercalTail(ctx, shark, nx, ny, isLight, shX, shY, innerShadow);
   ctx.restore();
 
-  // Pass 2: Seamless gradient pectoral fins, pelvic fins (+ male claspers), crescent tail
+  // Pass 2: Seamless reef-shark-tipped pectorals, pelvic fins (+ male claspers), crescent tail
   ctx.save();
   ctx.globalAlpha = baseAlpha;
   drawScythePectorals(ctx, shark, nx, ny, isLight);
   drawSharkPelvicAndClaspers(ctx, shark, nx, ny, isLight);
   drawHeterocercalTail(ctx, shark, nx, ny, isLight);
 
-  // Pass 3: Seamless transverse countershaded shark body (no harsh outline!)
+  // Pass 3: Seamless transverse countershaded body
   traceSharkBody(ctx, shark, nx, ny);
-  const midX = shark.renderX[4];
-  const midY = shark.renderY[4];
-  const span = shark.widthProfile[3] * 1.1;
+  const midX = shark.renderX[5];
+  const midY = shark.renderY[5];
+  const span = shark.widthProfile[4] * 1.12;
   const bodyGrad = ctx.createLinearGradient(
-    midX + nx[4] * span,
-    midY + ny[4] * span,
-    midX - nx[4] * span,
-    midY - ny[4] * span
+    midX + nx[5] * span,
+    midY + ny[5] * span,
+    midX - nx[5] * span,
+    midY - ny[5] * span
   );
   bodyGrad.addColorStop(0, isLight ? shark.palette.flankLight : shark.palette.flankDark);
   bodyGrad.addColorStop(0.5, isLight ? shark.palette.dorsalLight : shark.palette.dorsalDark);
@@ -621,25 +704,28 @@ function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, isLight: boo
   ctx.fill();
 
   ctx.clip();
-  // Soft translucent dorsal highlight along the upper spine
+  // Soft wet dorsal caustic light sheen along spine
+  const causticShift = Math.sin(timeSec * 1.15 + shark.swimPhase * 0.15) * 0.06;
   ctx.beginPath();
   ctx.moveTo(shark.renderX[0], shark.renderY[0]);
-  for (let i = 1; i <= 11; i++) {
+  for (let i = 1; i <= 12; i++) {
     ctx.lineTo(shark.renderX[i], shark.renderY[i]);
   }
-  ctx.strokeStyle = isLight ? 'rgba(216, 236, 244, 0.22)' : 'rgba(164, 206, 222, 0.18)';
+  ctx.strokeStyle = isLight
+    ? `rgba(218, 242, 250, ${(0.22 + causticShift).toFixed(3)})`
+    : `rgba(148, 208, 232, ${(0.18 + causticShift).toFixed(3)})`;
   ctx.lineWidth = Math.max(3.5, shark.size * 0.056);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.stroke();
 
-  // Ultra-subtle recessed gill shadow arcs tucked inside the flank
+  // Ultra-subtle recessed gill slits behind eye zone (seg 2.1 -> 3.4)
   ctx.strokeStyle = isLight ? shark.palette.gillLight : shark.palette.gillDark;
-  ctx.lineWidth = Math.max(0.7, shark.size * 0.0075);
+  ctx.lineWidth = Math.max(0.7, shark.size * 0.0072);
   const backX = -Math.cos(shark.angle);
   const backY = -Math.sin(shark.angle);
   for (let g = 0; g < 5; g++) {
-    const f = 1.65 + g * 0.27;
+    const f = 2.0 + g * 0.28;
     const i0 = Math.floor(f);
     const frac = f - i0;
     const gx = shark.renderX[i0] * (1 - frac) + shark.renderX[i0 + 1] * frac;
@@ -657,75 +743,75 @@ function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, isLight: boo
     }
   }
 
-  // Deep-water veil tint so sharks sit naturally below koi & minnows
-  ctx.fillStyle = isLight ? 'rgba(176, 220, 232, 0.24)' : 'rgba(10, 44, 62, 0.26)';
-  ctx.fillRect(
-    shark.x - shark.size * 1.4,
-    shark.y - shark.size * 1.4,
-    shark.size * 2.8,
-    shark.size * 2.8
-  );
+  // Deep-ocean veil tint
+  ctx.fillStyle = isLight ? 'rgba(164, 218, 236, 0.22)' : 'rgba(8, 38, 60, 0.24)';
+  ctx.fillRect(shark.x - shark.size * 1.4, shark.y - shark.size * 1.4, shark.size * 2.8, shark.size * 2.8);
   ctx.restore();
 
-  // Pass 4: Subtle dorsal shadow + streamlined 1st & 2nd dorsal fins (zero outline!)
+  // Pass 4: Banking 1st dorsal fin + subtle shadow + smaller 2nd dorsal fin + small eyes
   ctx.save();
   ctx.globalAlpha = baseAlpha;
-  const dFlex = Math.sin(shark.swimPhase - 2.2) * (shark.size * 0.014) + shark.turnRate * 2.4;
+  const dFlex = Math.sin(shark.swimPhase - 2.2) * (shark.size * 0.015) + shark.turnRate * 2.6;
 
-  // Soft shadow cast onto body beside 1st dorsal fin
+  // Soft dorsal shadow on body
   ctx.beginPath();
-  ctx.moveTo(shark.renderX[4] + 2, shark.renderY[4] + 2);
+  ctx.moveTo(shark.renderX[5] + 2, shark.renderY[5] + 2);
   ctx.quadraticCurveTo(
-    shark.renderX[5] + nx[5] * (dFlex * 0.8) + 2,
-    shark.renderY[5] + ny[5] * (dFlex * 0.8) + 2,
-    shark.renderX[6] + backX * (shark.size * 0.056) + nx[6] * (dFlex * 1.2) + 2,
-    shark.renderY[6] + backY * (shark.size * 0.056) + ny[6] * (dFlex * 1.2) + 2
+    shark.renderX[6] + nx[6] * (dFlex * 0.8) + 2,
+    shark.renderY[6] + ny[6] * (dFlex * 0.8) + 2,
+    shark.renderX[7] + backX * (shark.size * 0.056) + nx[7] * (dFlex * 1.2) + 2,
+    shark.renderY[7] + backY * (shark.size * 0.056) + ny[7] * (dFlex * 1.2) + 2
   );
-  ctx.lineTo(shark.renderX[6] + 2, shark.renderY[6] + 2);
+  ctx.lineTo(shark.renderX[7] + 2, shark.renderY[7] + 2);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(4, 16, 24, 0.22)';
+  ctx.fillStyle = 'rgba(4, 16, 26, 0.24)';
   ctx.fill();
 
-  // 1st dorsal fin
+  const dTipX = shark.renderX[7] + backX * (shark.size * 0.054) + nx[7] * (dFlex * 1.2);
+  const dTipY = shark.renderY[7] + backY * (shark.size * 0.054) + ny[7] * (dFlex * 1.2);
+  const dGrad = ctx.createLinearGradient(shark.renderX[5], shark.renderY[5], dTipX, dTipY);
+  dGrad.addColorStop(0, isLight ? shark.palette.finRootLight : shark.palette.finRootDark);
+  dGrad.addColorStop(1, isLight ? shark.palette.finTipLight : shark.palette.finTipDark);
+
   ctx.beginPath();
-  ctx.moveTo(shark.renderX[4], shark.renderY[4]);
+  ctx.moveTo(shark.renderX[5], shark.renderY[5]);
   ctx.quadraticCurveTo(
-    shark.renderX[5] + nx[5] * (dFlex * 0.8),
-    shark.renderY[5] + ny[5] * (dFlex * 0.8),
-    shark.renderX[6] + backX * (shark.size * 0.052) + nx[6] * (dFlex * 1.2),
-    shark.renderY[6] + backY * (shark.size * 0.052) + ny[6] * (dFlex * 1.2)
+    shark.renderX[6] + nx[6] * (dFlex * 0.8),
+    shark.renderY[6] + ny[6] * (dFlex * 0.8),
+    dTipX,
+    dTipY
   );
   ctx.quadraticCurveTo(
-    shark.renderX[6] + nx[6] * (dFlex * 0.25),
-    shark.renderY[6] + ny[6] * (dFlex * 0.25),
-    shark.renderX[6],
-    shark.renderY[6]
+    shark.renderX[7] + nx[7] * (dFlex * 0.25),
+    shark.renderY[7] + ny[7] * (dFlex * 0.25),
+    shark.renderX[7],
+    shark.renderY[7]
   );
   ctx.closePath();
-  ctx.fillStyle = isLight ? shark.palette.finRootLight : shark.palette.finRootDark;
+  ctx.fillStyle = dGrad;
   ctx.fill();
 
-  // Authentic smaller 2nd dorsal fin near tail stock (seg 10)
+  // Authentic smaller 2nd dorsal fin near seg 11–12
   const d2Flex = Math.sin(shark.swimPhase - 3.6) * (shark.size * 0.012);
   ctx.beginPath();
-  ctx.moveTo(shark.renderX[9], shark.renderY[9]);
+  ctx.moveTo(shark.renderX[11], shark.renderY[11]);
   ctx.lineTo(
-    shark.renderX[10] + backX * (shark.size * 0.025) + nx[10] * d2Flex,
-    shark.renderY[10] + backY * (shark.size * 0.025) + ny[10] * d2Flex
+    shark.renderX[12] + backX * (shark.size * 0.025) + nx[12] * d2Flex,
+    shark.renderY[12] + backY * (shark.size * 0.025) + ny[12] * d2Flex
   );
-  ctx.lineTo(shark.renderX[10], shark.renderY[10]);
+  ctx.lineTo(shark.renderX[12], shark.renderY[12]);
   ctx.closePath();
   ctx.fill();
 
   // Small recessed lateral eyes
   ctx.fillStyle = shark.palette.eye;
-  const eyeX = shark.renderX[1] * 0.45 + shark.renderX[2] * 0.55;
-  const eyeY = shark.renderY[1] * 0.45 + shark.renderY[2] * 0.55;
-  const eyeDist = shark.widthProfile[1] * 0.88;
+  const eyeX = shark.renderX[1] * 0.35 + shark.renderX[2] * 0.65;
+  const eyeY = shark.renderY[1] * 0.35 + shark.renderY[2] * 0.65;
+  const eyeDist = shark.widthProfile[2] * 0.88;
   const eyeR = Math.max(1.0, shark.size * 0.010);
   for (const side of [-1, 1] as const) {
     ctx.beginPath();
-    ctx.arc(eyeX + nx[1] * (eyeDist * side), eyeY + ny[1] * (eyeDist * side), eyeR, 0, Math.PI * 2);
+    ctx.arc(eyeX + nx[2] * (eyeDist * side), eyeY + ny[2] * (eyeDist * side), eyeR, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -734,9 +820,10 @@ function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, isLight: boo
 export function drawSharkLayer(
   ctx: CanvasRenderingContext2D,
   sharks: PondShark[],
+  timeSec: number,
   isLight: boolean
 ) {
   for (let i = sharks.length - 1; i >= 0; i--) {
-    drawShark(ctx, sharks[i], isLight);
+    drawShark(ctx, sharks[i], timeSec, isLight);
   }
 }

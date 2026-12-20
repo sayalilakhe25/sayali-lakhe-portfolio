@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { PondTheme } from '../hooks/useTheme';
+import { createOceanStones, drawStoneLayer, OceanStoneCluster } from './pond/stones';
 import {
   createStarfishField,
   drawStarfishLayer,
@@ -65,6 +66,15 @@ interface SurfaceRing {
   y: number;
   r: number;
   maxR: number;
+  alpha: number;
+}
+
+interface OceanBubble {
+  x: number;
+  y: number;
+  r: number;
+  speed: number;
+  phase: number;
   alpha: number;
 }
 
@@ -914,6 +924,8 @@ export function PondFishCanvas({
 
     const fishes: PondFish[] = [];
     const surfaceRings: SurfaceRing[] = [];
+    const bubbles: OceanBubble[] = [];
+    let stones: OceanStoneCluster[] = [];
     let starfishes: Starfish[] = [];
     let sharks: PondShark[] = [];
     let docHeight = Math.max(
@@ -995,6 +1007,7 @@ export function PondFishCanvas({
       }
 
       docHeight = Math.max(document.documentElement.scrollHeight, viewH * 3.5);
+      stones = createOceanStones(viewW, viewH, docHeight, isMobile);
       starfishes = createStarfishField(viewW, viewH, docHeight, isMobile);
       repositionSharksIfOut(sharks, viewW, viewH);
     };
@@ -1005,6 +1018,18 @@ export function PondFishCanvas({
       fishes.push(createFishFromBlueprint(blueprints[i], i, viewW, viewH));
     }
     sharks = createSharkPair(viewW, viewH, isMobile);
+
+    const bubbleCount = isMobile ? 6 : 14;
+    for (let i = 0; i < bubbleCount; i++) {
+      bubbles.push({
+        x: Math.random() * viewW,
+        y: Math.random() * viewH,
+        r: 1.0 + Math.random() * 1.1,
+        speed: 8 + Math.random() * 10,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.14 + Math.random() * 0.12,
+      });
+    }
 
     // Passive scroll tracking for seabed starfish parallax and scroll-following shark pair
     let lastScrollY = window.scrollY;
@@ -1101,16 +1126,34 @@ export function PondFishCanvas({
       ctx.clearRect(0, 0, viewW, viewH);
       const isLight = themeRef.current === 'light';
 
-      // 1. Seabed starfish floor (scroll parallax)
+      // 1. Immovable weathered ocean floor stones & reef boulders
+      drawStoneLayer(ctx, stones, currentScrollY, viewW, viewH, timeSec, isLight);
+
+      // 2. Creeping movable seabed starfish
       drawStarfishLayer(ctx, starfishes, currentScrollY, viewW, viewH, timeSec, isLight);
 
-      // 2. Deep paired male & female sharks
-      drawSharkLayer(ctx, sharks, isLight);
+      // 3. Deep bonded male & female reef shark couple
+      drawSharkLayer(ctx, sharks, timeSec, isLight);
 
-      // 3. Mid/shallow pond fish (sorted deepest first)
+      // 4. Mid/shallow pond fish (sorted deepest first)
       const sorted = [...fishes].sort((a, b) => b.depth - a.depth);
       for (const fish of sorted) {
         drawFish(ctx, fish, isLight);
+      }
+
+      // 5. Delicate rising ocean micro-bubbles / marine specks
+      if (bubbles.length > 0) {
+        ctx.save();
+        for (const b of bubbles) {
+          const bx = b.x + Math.sin(timeSec * 0.8 + b.phase) * 8;
+          ctx.beginPath();
+          ctx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = isLight
+            ? `rgba(255, 255, 255, ${(b.alpha * 1.65).toFixed(3)})`
+            : `rgba(186, 238, 248, ${b.alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
       if (surfaceRings.length > 0) {
@@ -1192,6 +1235,15 @@ export function PondFishCanvas({
           surfaceRings[r].r += dt * 42;
           if (surfaceRings[r].r >= surfaceRings[r].maxR) {
             surfaceRings.splice(r, 1);
+          }
+        }
+
+        // Gentle upward drift for rising ocean micro-bubbles
+        for (const b of bubbles) {
+          b.y -= b.speed * speedScale * dt;
+          if (b.y < -10) {
+            b.y = viewH + 10;
+            b.x = Math.random() * viewW;
           }
         }
 
@@ -1321,8 +1373,8 @@ export function PondFishCanvas({
               const sdx = fish.x - shark.x;
               const sdy = fish.y - shark.y;
               const sd = Math.hypot(sdx, sdy);
-              if (sd < 185 && sd > 1) {
-                const avoid = ((185 - sd) / 185) * 2.1;
+              if (sd < 190 && sd > 1) {
+                const avoid = ((190 - sd) / 190) * 2.1;
                 steerX += (sdx / sd) * avoid;
                 steerY += (sdy / sd) * avoid;
               }

@@ -92,27 +92,27 @@ const FRAGMENT_SHADER_SOURCE = `
     float depthFade = smoothstep(1.25, 0.08, radialDist);
 
     #ifdef MOBILE_GPU
-    vec3 darkSilt      = vec3(0.036, 0.088, 0.118);
-    vec3 darkStone     = vec3(0.072, 0.162, 0.198);
-    vec3 darkDeepWater = vec3(0.034, 0.082, 0.112);
-    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * 0.66);
+    vec3 darkSilt      = vec3(0.032, 0.095, 0.142);
+    vec3 darkStone     = vec3(0.068, 0.168, 0.222);
+    vec3 darkDeepWater = vec3(0.024, 0.072, 0.118);
+    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * 0.68);
 
-    vec3 lightSilt      = vec3(0.67, 0.81, 0.85);
-    vec3 lightStone     = vec3(0.84, 0.92, 0.95);
-    vec3 lightDeepWater = vec3(0.77, 0.89, 0.93);
+    vec3 lightSilt      = vec3(0.62, 0.82, 0.90);
+    vec3 lightStone     = vec3(0.78, 0.91, 0.96);
+    vec3 lightDeepWater = vec3(0.68, 0.87, 0.94);
     vec3 lightBed       = mix(lightDeepWater, mix(lightSilt, lightStone, 0.82), depthFade * 0.78);
     #else
     float macro = fbm2(bedUv * 3.4 + vec2(t * 0.006, -t * 0.005));
     float grain = fbm2(bedUv * 8.5 + vec2(4.2, -3.1));
 
-    vec3 darkSilt      = vec3(0.036, 0.088, 0.118);
-    vec3 darkStone     = mix(vec3(0.052, 0.122, 0.156), vec3(0.095, 0.198, 0.236), macro * 0.65 + grain * 0.35);
-    vec3 darkDeepWater = vec3(0.034, 0.082, 0.112);
-    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * (0.55 + 0.32 * macro));
+    vec3 darkSilt      = vec3(0.032, 0.095, 0.142);
+    vec3 darkStone     = mix(vec3(0.048, 0.128, 0.182), vec3(0.088, 0.196, 0.252), macro * 0.65 + grain * 0.35);
+    vec3 darkDeepWater = vec3(0.024, 0.072, 0.118);
+    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * (0.56 + 0.32 * macro));
 
-    vec3 lightSilt      = vec3(0.67, 0.81, 0.85);
-    vec3 lightStone     = mix(vec3(0.75, 0.87, 0.91), vec3(0.92, 0.97, 0.98), macro * 0.65 + grain * 0.35);
-    vec3 lightDeepWater = vec3(0.77, 0.89, 0.93);
+    vec3 lightSilt      = vec3(0.62, 0.82, 0.90);
+    vec3 lightStone     = mix(vec3(0.70, 0.87, 0.93), vec3(0.88, 0.96, 0.98), macro * 0.65 + grain * 0.35);
+    vec3 lightDeepWater = vec3(0.68, 0.87, 0.94);
     vec3 lightBed       = mix(lightDeepWater, mix(lightSilt, lightStone, 0.82), depthFade * (0.68 + 0.24 * macro));
     #endif
 
@@ -304,10 +304,10 @@ const FRAGMENT_SHADER_SOURCE = `
     float waveFocus = clamp(1.0 + curv * 0.036, 0.45, 2.7);
     float causticFade = smoothstep(1.25, 0.06, radialDist);
 
-    vec3 darkCausticTint  = vec3(0.22, 0.64, 0.70);
-    vec3 lightCausticTint = vec3(0.12, 0.74, 0.76);
+    vec3 darkCausticTint  = vec3(0.18, 0.68, 0.84);
+    vec3 lightCausticTint = vec3(0.16, 0.78, 0.88);
     bedColor += mix(darkCausticTint, lightCausticTint, uTheme)
-              * causticPower * waveFocus * causticFade * mix(0.095, 0.105, uTheme);
+              * causticPower * waveFocus * causticFade * mix(0.105, 0.11, uTheme);
     bedColor -= vec3(0.09, 0.03, 0.01) * (1.0 - causticPower.g) * causticFade * uTheme * 0.15;
 
     // Physical Fresnel reflection using reflected view ray against sky & tree canopy
@@ -372,6 +372,14 @@ const FRAGMENT_SHADER_SOURCE = `
     waterColor += vec3(0.10, 0.32, 0.36) * max(h, 0.0) * mix(0.05, 0.04, uTheme);
     waterColor -= vec3(0.02, 0.04, 0.05) * max(-h, 0.0) * 0.08 * (1.0 - uTheme);
     waterColor -= vec3(0.16, 0.08, 0.04) * max(-h, 0.0) * uTheme * 0.26;
+
+    // Fast loop-free diagonal underwater sunbeams (god-rays) drifting softly downward
+    float rayBandA = sin(vUv.x * 3.8 + vUv.y * 1.4 - uTime * 0.16);
+    float rayBandB = sin(vUv.x * 6.2 + vUv.y * 2.1 + uTime * 0.11);
+    float rayMask = max(0.0, rayBandA * 0.62 + rayBandB * 0.38);
+    float rayFade = smoothstep(0.0, 0.95, vUv.y);
+    float rays = rayMask * rayMask * rayFade;
+    waterColor += mix(vec3(0.08, 0.32, 0.44), vec3(0.68, 0.94, 0.98), uTheme) * rays * mix(0.14, 0.10, uTheme);
 
     gl_FragColor = vec4(clamp(waterColor, 0.0, 1.0), 1.0);
   }
@@ -821,9 +829,9 @@ export function PondRippleCanvas({
         grad.addColorStop(0.55, '#d5e9ef');
         grad.addColorStop(1, '#c2dfe7');
       } else {
-        grad.addColorStop(0, '#143b4a');
-        grad.addColorStop(0.5, '#0d2835');
-        grad.addColorStop(1, '#081924');
+        grad.addColorStop(0, '#10374d');
+        grad.addColorStop(0.5, '#0a2436');
+        grad.addColorStop(1, '#061624');
       }
 
       ctx.fillStyle = grad;
