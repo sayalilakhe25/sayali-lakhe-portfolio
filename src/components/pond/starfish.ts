@@ -1,6 +1,12 @@
 export interface Starfish {
-  xFrac: number; // horizontal fraction of viewport width
-  worldY: number; // resting depth along scrollable document
+  x: number; // live horizontal position in px
+  worldY: number; // live resting depth along scrollable document
+  angle: number; // creeping heading angle
+  crawlSpeed: number; // slow organic tube-feet speed (4–7.5 px/s)
+  rotSpeed: number; // slow subtle rotation drift
+  vx: number; // damped water-current push velocity
+  vy: number;
+  wanderTimer: number;
   radius: number;
   rotation: number;
   armLengths: number[];
@@ -66,33 +72,28 @@ const STARFISH_PALETTES = [
 ];
 
 export function createStarfishField(
-  _viewW: number,
+  viewW: number,
   viewH: number,
   docH: number,
   isMobile: boolean
 ): Starfish[] {
   const safeDocH = Math.max(docH, viewH * 3.5);
-  const count = isMobile ? 5 : 6;
   const desktopAnchors = [
-    { xFrac: 0.14, yFrac: 0.045, r: 36 }, // Hero open lower-left margin
-    { xFrac: 0.89, yFrac: 0.15, r: 42 },  // Hero/About right edge
-    { xFrac: 0.07, yFrac: 0.30, r: 30 },  // Experience left edge
-    { xFrac: 0.92, yFrac: 0.47, r: 44 },  // Projects right edge
-    { xFrac: 0.09, yFrac: 0.65, r: 32 },  // Skills/Certs left edge
-    { xFrac: 0.84, yFrac: 0.82, r: 28 },  // Education/Contact lower area
+    { xFrac: 0.15, yFrac: 0.04, r: 34 }, // Hero open lower-left margin
+    { xFrac: 0.88, yFrac: 0.18, r: 38 }, // Hero/About right margin
+    { xFrac: 0.09, yFrac: 0.44, r: 30 }, // Experience/Projects left margin
+    { xFrac: 0.86, yFrac: 0.72, r: 36 }, // Skills/Contact lower right
   ];
   const mobileAnchors = [
-    { xFrac: 0.82, yFrac: 0.04, r: 28 },
-    { xFrac: 0.12, yFrac: 0.22, r: 24 },
-    { xFrac: 0.86, yFrac: 0.42, r: 32 },
-    { xFrac: 0.14, yFrac: 0.62, r: 26 },
-    { xFrac: 0.80, yFrac: 0.80, r: 30 },
+    { xFrac: 0.82, yFrac: 0.04, r: 26 },
+    { xFrac: 0.14, yFrac: 0.34, r: 24 },
+    { xFrac: 0.80, yFrac: 0.68, r: 30 },
   ];
   const anchors = isMobile ? mobileAnchors : desktopAnchors;
 
   const stars: Starfish[] = [];
-  for (let i = 0; i < count; i++) {
-    const a = anchors[i % anchors.length];
+  for (let i = 0; i < anchors.length; i++) {
+    const a = anchors[i];
     const seed = i * 2.37 + 0.9;
     const armLengths: number[] = [];
     const armBends: number[] = [];
@@ -102,8 +103,14 @@ export function createStarfishField(
     }
 
     stars.push({
-      xFrac: a.xFrac,
+      x: viewW * a.xFrac,
       worldY: i === 0 ? viewH * (isMobile ? 0.82 : 0.78) : safeDocH * a.yFrac * 0.72,
+      angle: Math.random() * Math.PI * 2,
+      crawlSpeed: 4.0 + Math.random() * 3.5,
+      rotSpeed: (Math.random() - 0.5) * 0.045,
+      vx: 0,
+      vy: 0,
+      wanderTimer: 4 + Math.random() * 6,
       radius: a.r,
       rotation: seed * 1.25,
       armLengths,
@@ -113,6 +120,84 @@ export function createStarfishField(
     });
   }
   return stars;
+}
+
+export function updateStarfishField(
+  stars: Starfish[],
+  dt: number,
+  viewW: number,
+  viewH: number,
+  docH: number,
+  speedScale: number
+) {
+  const minX = Math.max(40, viewW * 0.06);
+  const maxX = Math.min(viewW - 40, viewW * 0.94);
+  const minY = viewH * 0.25;
+  const maxY = Math.max(viewH * 1.8, docH * 0.72);
+  const drag = Math.exp(-2.8 * dt);
+
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i];
+    s.wanderTimer -= dt;
+    if (s.wanderTimer <= 0) {
+      s.angle += (Math.random() - 0.5) * 1.2;
+      s.rotSpeed = (Math.random() - 0.5) * 0.05;
+      s.wanderTimer = 4.5 + Math.random() * 6.0;
+    }
+
+    // Gentle proactive turning back inside horizontal pond floor margins
+    if (s.x < minX) s.angle = Math.atan2(Math.sin(s.angle), Math.abs(Math.cos(s.angle)) + 0.45);
+    if (s.x > maxX) s.angle = Math.atan2(Math.sin(s.angle), -Math.abs(Math.cos(s.angle)) - 0.45);
+    if (s.worldY < minY) s.angle = Math.atan2(Math.abs(Math.sin(s.angle)) + 0.45, Math.cos(s.angle));
+    if (s.worldY > maxY) s.angle = Math.atan2(-Math.abs(Math.sin(s.angle)) - 0.45, Math.cos(s.angle));
+
+    // Wide separation so starfish never bunch together (>= 220px)
+    for (let j = 0; j < stars.length; j++) {
+      if (i === j) continue;
+      const other = stars[j];
+      const dx = s.x - other.x;
+      const dy = s.worldY - other.worldY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 220 && dist > 1) {
+        const push = ((220 - dist) / 220) * 10 * dt;
+        s.x += (dx / dist) * push;
+        s.worldY += (dy / dist) * push;
+      }
+    }
+
+    // Slow tube-feet creeping + damped water-current drift from user nudges
+    s.x += (Math.cos(s.angle) * s.crawlSpeed * speedScale + s.vx) * dt;
+    s.worldY += (Math.sin(s.angle) * s.crawlSpeed * speedScale + s.vy) * dt;
+    s.x = Math.max(28, Math.min(viewW - 28, s.x));
+    s.worldY = Math.max(minY * 0.85, Math.min(maxY, s.worldY));
+
+    s.rotation += (s.rotSpeed * speedScale + (s.vx + s.vy) * 0.002) * dt;
+    s.vx *= drag;
+    s.vy *= drag;
+  }
+}
+
+export function nudgeStarfish(
+  stars: Starfish[],
+  clientX: number,
+  clientY: number,
+  scrollY: number,
+  strength: number
+) {
+  for (const s of stars) {
+    const sy = s.worldY - scrollY * 0.72;
+    const dx = s.x - clientX;
+    const dy = sy - clientY;
+    const dist = Math.hypot(dx, dy);
+    const hitRadius = s.radius + 32;
+    if (dist < hitRadius && dist > 0.5) {
+      const falloff = 1 - dist / hitRadius;
+      const push = (26 + falloff * 48) * strength;
+      s.vx += (dx / dist) * push;
+      s.vy += (dy / dist) * push;
+      s.rotSpeed += ((dx > 0 ? 1 : -1) * 0.08 * strength) * falloff;
+    }
+  }
 }
 
 function traceStarfishPath(
@@ -135,9 +220,12 @@ function traceStarfishPath(
 
   for (let i = 0; i < arms; i++) {
     const baseAngle = star.rotation + (i * Math.PI * 2) / arms;
-    const breath = Math.sin(timeSec * 0.45 + star.seed + i * 1.3) * 1.5;
-    const tipAngle = baseAngle + star.armBends[i];
-    const armLen = rBase * star.armLengths[i] + breath * radiusScale;
+    // Slight leading-arm extension while creeping forward
+    const alignLead = Math.cos(baseAngle - star.angle);
+    const reach = alignLead * 2.1 * (0.5 + 0.5 * Math.sin(timeSec * 0.7 + star.seed));
+    const breath = Math.sin(timeSec * 0.55 + star.seed + i * 1.3) * 1.8;
+    const tipAngle = baseAngle + star.armBends[i] + Math.sin(timeSec * 0.35 + i) * 0.03;
+    const armLen = rBase * star.armLengths[i] + (breath + reach) * radiusScale;
 
     tipAngles.push(tipAngle);
     tipX.push(cx + Math.cos(tipAngle) * armLen);
@@ -170,14 +258,14 @@ export function drawStarfishLayer(
   ctx: CanvasRenderingContext2D,
   stars: Starfish[],
   scrollY: number,
-  viewW: number,
+  _viewW: number,
   viewH: number,
   timeSec: number,
   isLight: boolean
 ) {
   for (let i = 0; i < stars.length; i++) {
     const star = stars[i];
-    const cx = viewW * star.xFrac;
+    const cx = star.x;
     const cy = star.worldY - scrollY * 0.72;
 
     if (cy < -90 || cy > viewH + 90) continue;
@@ -223,7 +311,6 @@ export function drawStarfishLayer(
       }
     }
 
-    // Subtle central disc ring & underwater depth veil
     ctx.beginPath();
     ctx.arc(cx, cy, star.radius * 0.11, 0, Math.PI * 2);
     ctx.fill();

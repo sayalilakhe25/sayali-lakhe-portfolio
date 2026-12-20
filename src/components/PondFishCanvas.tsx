@@ -1,6 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { PondTheme } from '../hooks/useTheme';
-import { createStarfishField, drawStarfishLayer, Starfish } from './pond/starfish';
+import {
+  createStarfishField,
+  drawStarfishLayer,
+  nudgeStarfish,
+  Starfish,
+  updateStarfishField,
+} from './pond/starfish';
 import {
   createSharkPair,
   drawSharkLayer,
@@ -318,29 +324,22 @@ interface FishBlueprint {
 }
 
 const DESKTOP_BLUEPRINTS: FishBlueprint[] = [
-  // Subtle unnoticeable cursor-aware classic koi (visually identical to other koi)
-  { species: 'koi', palette: PALETTES.koiChampagne, size: 65, depth: 0.45, burstSpeed: 54, glideSpeed: 24, fx: 0.28, fy: 0.36, followsCursor: true },
-  // 2 BIG Longfin Butterfly Koi
-  { species: 'butterfly-koi', palette: PALETTES.butterflyKohaku, size: 86, depth: 0.38, burstSpeed: 48, glideSpeed: 21, fx: 0.72, fy: 0.28 },
-  { species: 'butterfly-koi', palette: PALETTES.butterflyYamabuki, size: 80, depth: 0.56, burstSpeed: 50, glideSpeed: 22, fx: 0.22, fy: 0.72 },
-  // Classic Showa Koi
-  { species: 'koi', palette: PALETTES.koiShowa, size: 68, depth: 0.52, burstSpeed: 52, glideSpeed: 23, fx: 0.64, fy: 0.74 },
-  // Plump Veil-Tail Fantail Goldfish
-  { species: 'fantail', palette: PALETTES.fantailSakura, size: 50, depth: 0.44, burstSpeed: 46, glideSpeed: 20, fx: 0.44, fy: 0.62 },
-  // Jewel-Toned Iridescent Veil-Comet
-  { species: 'veil-comet', palette: PALETTES.veilCometSapphire, size: 46, depth: 0.48, burstSpeed: 60, glideSpeed: 27, fx: 0.84, fy: 0.54 },
-  // 3 Small Schooling Medaka Minnows (grouped naturally near each other)
-  { species: 'minnow', palette: PALETTES.minnowMedakaA, size: 28, depth: 0.42, burstSpeed: 66, glideSpeed: 30, fx: 0.16, fy: 0.24 },
-  { species: 'minnow', palette: PALETTES.minnowMedakaB, size: 25, depth: 0.50, burstSpeed: 68, glideSpeed: 31, fx: 0.19, fy: 0.27 },
-  { species: 'minnow', palette: PALETTES.minnowMedakaA, size: 30, depth: 0.60, burstSpeed: 64, glideSpeed: 29, fx: 0.15, fy: 0.29 },
+  // 1 Big Longfin Butterfly Koi
+  { species: 'butterfly-koi', palette: PALETTES.butterflyKohaku, size: 82, depth: 0.38, burstSpeed: 48, glideSpeed: 21, fx: 0.80, fy: 0.22 },
+  // 1 Medium Classic Koi (the 1 subtly cursor-curious fish)
+  { species: 'koi', palette: PALETTES.koiChampagne, size: 64, depth: 0.45, burstSpeed: 54, glideSpeed: 24, fx: 0.24, fy: 0.32, followsCursor: true },
+  // 1 Medium Plump Fantail Goldfish
+  { species: 'fantail', palette: PALETTES.fantailSakura, size: 48, depth: 0.44, burstSpeed: 46, glideSpeed: 20, fx: 0.18, fy: 0.72 },
+  // 1 Medium-Small Jewel Veil-Comet
+  { species: 'veil-comet', palette: PALETTES.veilCometSapphire, size: 44, depth: 0.48, burstSpeed: 60, glideSpeed: 27, fx: 0.82, fy: 0.76 },
+  // 1 Small Nimble Medaka Minnow
+  { species: 'minnow', palette: PALETTES.minnowMedakaA, size: 28, depth: 0.42, burstSpeed: 66, glideSpeed: 30, fx: 0.50, fy: 0.18 },
 ];
 
 const MOBILE_BLUEPRINTS: FishBlueprint[] = [
-  { species: 'butterfly-koi', palette: PALETTES.butterflyKohaku, size: 64, depth: 0.40, burstSpeed: 48, glideSpeed: 21, fx: 0.70, fy: 0.30 },
-  { species: 'fantail', palette: PALETTES.fantailSakura, size: 42, depth: 0.48, burstSpeed: 46, glideSpeed: 20, fx: 0.26, fy: 0.62 },
-  { species: 'veil-comet', palette: PALETTES.veilCometSapphire, size: 38, depth: 0.52, burstSpeed: 58, glideSpeed: 26, fx: 0.64, fy: 0.74 },
-  { species: 'minnow', palette: PALETTES.minnowMedakaA, size: 26, depth: 0.42, burstSpeed: 64, glideSpeed: 29, fx: 0.24, fy: 0.26 },
-  { species: 'minnow', palette: PALETTES.minnowMedakaB, size: 24, depth: 0.54, burstSpeed: 66, glideSpeed: 30, fx: 0.30, fy: 0.29 },
+  { species: 'butterfly-koi', palette: PALETTES.butterflyKohaku, size: 62, depth: 0.40, burstSpeed: 48, glideSpeed: 21, fx: 0.76, fy: 0.26 },
+  { species: 'fantail', palette: PALETTES.fantailSakura, size: 40, depth: 0.48, burstSpeed: 46, glideSpeed: 20, fx: 0.22, fy: 0.66 },
+  { species: 'minnow', palette: PALETTES.minnowMedakaA, size: 25, depth: 0.44, burstSpeed: 64, glideSpeed: 29, fx: 0.52, fy: 0.22 },
 ];
 
 function wrapAngle(a: number): number {
@@ -1060,6 +1059,8 @@ export function PondFishCanvas({
             }
           }
         }
+        // Gentle water-current nudge on nearby seabed starfish
+        nudgeStarfish(starfishes, e.clientX, e.clientY, currentScrollY, 0.38);
       }
 
       if (e.pointerType !== 'touch') {
@@ -1082,6 +1083,8 @@ export function PondFishCanvas({
       }
       // Sharks react with a calm, dignified banking curve rather than panicking
       nudgeSharksOnClick(sharks, cx, cy);
+      // Stronger gentle water-current push on starfish when clicked/tapped
+      nudgeStarfish(starfishes, cx, cy, currentScrollY, 1.0);
     };
 
     const onResize = () => {
@@ -1166,6 +1169,8 @@ export function PondFishCanvas({
         pendingScrollDelta = 0;
         scrollVel *= Math.exp(-3.8 * dt);
 
+        updateStarfishField(starfishes, dt, viewW, viewH, docHeight, speedScale);
+
         updateSharkPair(
           sharks,
           dt,
@@ -1231,9 +1236,25 @@ export function PondFishCanvas({
 
           fish.wanderTimer -= dt;
           if (fish.wanderTimer <= 0 || Math.hypot(fish.wanderX - fish.x, fish.wanderY - fish.y) < 75) {
-            fish.wanderX = viewW * (0.12 + Math.random() * 0.76);
-            fish.wanderY = viewH * (0.12 + Math.random() * 0.76);
-            fish.wanderTimer = 5.0 + Math.random() * 5.5;
+            let bestX = viewW * (0.10 + Math.random() * 0.80);
+            let bestY = viewH * (0.12 + Math.random() * 0.76);
+            for (let attempt = 0; attempt < 4; attempt++) {
+              const candX = viewW * (0.10 + Math.random() * 0.80);
+              const candY = viewH * (0.12 + Math.random() * 0.76);
+              let minOtherDist = Infinity;
+              for (let j = 0; j < fishes.length; j++) {
+                if (i === j) continue;
+                minOtherDist = Math.min(minOtherDist, Math.hypot(candX - fishes[j].wanderX, candY - fishes[j].wanderY));
+              }
+              if (minOtherDist > 210) {
+                bestX = candX;
+                bestY = candY;
+                break;
+              }
+            }
+            fish.wanderX = bestX;
+            fish.wanderY = bestY;
+            fish.wanderTimer = 5.5 + Math.random() * 5.5;
           }
 
           let steerX = 0;
@@ -1280,66 +1301,30 @@ export function PondFishCanvas({
             steerX = Math.cos(desiredHeading);
             steerY = Math.sin(desiredHeading);
 
-            // Loose natural schooling among small Medaka minnows
-            if (fish.species === 'minnow') {
-              let alignX = 0;
-              let alignY = 0;
-              let cohX = 0;
-              let cohY = 0;
-              let mates = 0;
-              for (let j = 0; j < fishes.length; j++) {
-                if (i === j || fishes[j].species !== 'minnow') continue;
-                const other = fishes[j];
-                const dx = other.x - fish.x;
-                const dy = other.y - fish.y;
-                const d = Math.hypot(dx, dy);
-                if (d < 160 && d > 1) {
-                  alignX += Math.cos(other.angle);
-                  alignY += Math.sin(other.angle);
-                  cohX += other.x;
-                  cohY += other.y;
-                  mates++;
-                  if (d < 32) {
-                    steerX -= (dx / d) * ((32 - d) / 32) * 1.4;
-                    steerY -= (dy / d) * ((32 - d) / 32) * 1.4;
-                  }
-                }
-              }
-              if (mates > 0) {
-                steerX += (alignX / mates) * 0.55;
-                steerY += (alignY / mates) * 0.55;
-                const cx = cohX / mates - fish.x;
-                const cy = cohY / mates - fish.y;
-                const cDist = Math.hypot(cx, cy) || 1;
-                steerX += (cx / cDist) * 0.38;
-                steerY += (cy / cDist) * 0.38;
-              }
-              // Subtle natural predator avoidance: tiny minnows part away from sharks
-              for (const shark of sharks) {
-                const sdx = fish.x - shark.x;
-                const sdy = fish.y - shark.y;
-                const sd = Math.hypot(sdx, sdy);
-                if (sd < 115 && sd > 1) {
-                  const avoid = ((115 - sd) / 115) * 1.9;
-                  steerX += (sdx / sd) * avoid;
-                  steerY += (sdy / sd) * avoid;
-                }
-              }
-            }
-
-            // Gentle separation from other fish
+            // Wide personal-space separation so fish never clump into a group
             for (let j = 0; j < fishes.length; j++) {
               if (i === j) continue;
               const other = fishes[j];
-              if (fish.species === 'minnow' && other.species === 'minnow') continue;
               const dx = fish.x - other.x;
               const dy = fish.y - other.y;
               const d = Math.hypot(dx, dy);
-              const sepDist = (fish.size + other.size) * 0.72;
+              const sepDist = Math.max(175, (fish.size + other.size) * 1.65);
               if (d < sepDist && d > 1) {
-                const push = ((sepDist - d) / sepDist) * 1.15;
+                const push = ((sepDist - d) / sepDist) * 1.6;
                 steerX += (dx / d) * push;
                 steerY += (dy / d) * push;
+              }
+            }
+
+            // Natural shark avoidance for ALL fish so none follow or crowd the sharks
+            for (const shark of sharks) {
+              const sdx = fish.x - shark.x;
+              const sdy = fish.y - shark.y;
+              const sd = Math.hypot(sdx, sdy);
+              if (sd < 185 && sd > 1) {
+                const avoid = ((185 - sd) / 185) * 2.1;
+                steerX += (sdx / sd) * avoid;
+                steerY += (sdy / sd) * avoid;
               }
             }
 
