@@ -5,7 +5,7 @@ import { fastScrollToHash } from './utils/fastScroll';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { PondTheme, useTheme } from './hooks/useTheme';
-import { PondRippleCanvas } from './components/PondRippleCanvas';
+import { RippleDistortion } from './components/RippleDistortion';
 import { PondFishCanvas } from './components/PondFishCanvas';
 import { LightRays } from './components/LightRays';
 import { Preloader } from './components/Preloader';
@@ -159,12 +159,33 @@ export function App() {
       {/* Opening & Refresh Splash Curtain */}
       <Preloader reducedMotion={reducedMotion} />
 
-      {/* Interactive Pond Water Ripple Surface */}
-      <PondRippleCanvas
-        theme={theme}
-        reducedMotion={reducedMotion}
-        calmWater={calmWater}
-      />
+      {/* Interactive Ocean Water Ripple Distortion Surface (React Bits) */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none select-none"
+        style={{ transform: 'translateZ(0)' }}
+      >
+        <RippleDistortion
+          src={theme === 'dark' ? './ocean-dark.jpg' : './ocean-light.jpg'}
+          brushSize={165}
+          strength={0.22}
+          swirl={0.9}
+          rings={4}
+          spread={5.2}
+          fade={4.0}
+          spacing={18}
+          dispersion={theme === 'dark' ? 0.35 : 0.3}
+          glint={theme === 'dark' ? 0.44 : 0.54}
+          tint={theme === 'dark' ? '#38bdf8' : '#0284c7'}
+          tintAmount={theme === 'dark' ? 0.18 : 0.2}
+          highlightColor={theme === 'dark' ? '#a5f3fc' : '#ffffff'}
+          grayscale={false}
+          trigger="both"
+          clickStrength={2.2}
+          quality="medium"
+          enabled={!calmWater && !reducedMotion}
+        />
+      </div>
 
       {/* Realistic Submerged Koi Fish */}
       <PondFishCanvas

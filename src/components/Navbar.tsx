@@ -173,41 +173,68 @@ export function Navbar({
               {theme === 'dark' ? (
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-[19px] w-[19px] text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.45)]"
+                  className="h-[20px] w-[20px]"
                   fill="none"
                   aria-hidden="true"
                 >
-                  <circle cx="12" cy="12" r="4.6" fill="currentColor" />
+                  {/* Rising Sun over Ocean Waves */}
                   <path
-                    d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3"
-                    stroke="currentColor"
-                    strokeWidth="2.1"
+                    d="M7.5 14a4.5 4.5 0 0 1 9 0"
+                    stroke="#fcd34d"
+                    strokeWidth="1.9"
                     strokeLinecap="round"
                   />
                   <path
-                    d="M5.4 5.4l1.55 1.55M17.05 17.05l1.55 1.55M18.6 5.4l-1.55 1.55M6.95 17.05L5.4 18.6"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
+                    d="M12 4.2v2.1M5.6 7.6l1.5 1.5M18.4 7.6l-1.5 1.5M3.5 14h1.7M18.8 14h1.7"
+                    stroke="#fcd34d"
+                    strokeWidth="1.8"
                     strokeLinecap="round"
-                    opacity="0.88"
+                  />
+                  <path
+                    d="M3.5 17.2c1.4-.9 2.8-.9 4.2 0s2.9.9 4.3 0 2.9-.9 4.3 0 2.8.9 4.2 0"
+                    stroke="#67e8f9"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M6.2 20c1.2-.7 2.4-.7 3.6 0s2.4.7 3.6 0 2.4-.7 3.6 0"
+                    stroke="#67e8f9"
+                    strokeWidth="1.55"
+                    strokeLinecap="round"
+                    opacity="0.7"
                   />
                 </svg>
               ) : (
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-[19px] w-[19px] text-sky-800"
+                  className="h-[20px] w-[20px]"
                   fill="none"
                   aria-hidden="true"
                 >
+                  {/* Crescent Moon over Ocean Waves */}
                   <path
-                    d="M19.2 14.3A7.5 7.5 0 0 1 9.7 4.8a7.5 7.5 0 1 0 9.5 9.5Z"
-                    fill="currentColor"
+                    d="M15.6 11.9A4.8 4.8 0 0 1 9.8 6.1a4.8 4.8 0 1 0 5.8 5.8Z"
+                    stroke="#0c4a6e"
+                    strokeWidth="1.85"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="#0c4a6e"
+                    fillOpacity="0.16"
+                  />
+                  <circle cx="16.8" cy="6.2" r="1.15" fill="#0284c7" />
+                  <path
+                    d="M3.5 17.2c1.4-.9 2.8-.9 4.2 0s2.9.9 4.3 0 2.9-.9 4.3 0 2.8.9 4.2 0"
+                    stroke="#0f766e"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
                   />
                   <path
-                    d="M17.4 4.2l.75 1.85L20 6.8l-1.85.75-.75 1.85-.75-1.85L14.8 6.8l1.85-.75.75-1.85Z"
-                    fill="#0284c7"
+                    d="M6.2 20c1.2-.7 2.4-.7 3.6 0s2.4.7 3.6 0 2.4-.7 3.6 0"
+                    stroke="#0f766e"
+                    strokeWidth="1.55"
+                    strokeLinecap="round"
+                    opacity="0.7"
                   />
-                  <circle cx="20.4" cy="10.4" r="0.95" fill="#0ea5e9" />
                 </svg>
               )}
             </span>
