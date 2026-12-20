@@ -6,6 +6,7 @@ import {
   PROFILE,
 } from '../data/portfolio';
 import { IssuerEmblem } from './IssuerEmblem';
+import { MagneticAnchor } from './MagneticAnchor';
 
 interface HeroSectionProps {
   onSelectExperience: (id: string) => void;
@@ -81,50 +82,83 @@ export function HeroSection({
 
             {/* Action Buttons */}
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
+              <MagneticAnchor
                 href="#projects"
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--cta-bg)] px-6 py-3.5 font-mono-tech text-xs sm:text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--cta-text)] transition-transform duration-200 hover:-translate-y-0.5"
+                data-magnetic-hero="portfolio"
+                maxX={5.5}
+                maxY={4}
+                strength={0.16}
+                hoverScale={1.015}
+                innerClassName="gap-2"
+                className="inline-flex items-center rounded-full bg-[var(--cta-bg)] px-6 py-3.5 font-mono-tech text-xs sm:text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--cta-text)]"
               >
                 View Portfolio
                 <ArrowUpRight className="h-4 w-4" />
-              </a>
+              </MagneticAnchor>
 
-              <a
+              <MagneticAnchor
                 href="#contact"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-3.5 font-mono-tech text-xs sm:text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--text-primary)] transition-all duration-200 hover:bg-[var(--bg-surface-hover)] hover:-translate-y-0.5"
+                data-magnetic-hero="contact"
+                maxX={5.5}
+                maxY={4}
+                strength={0.16}
+                hoverScale={1.015}
+                innerClassName="gap-2"
+                className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-3.5 font-mono-tech text-xs sm:text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--accent-water)]"
               >
                 Contact
-              </a>
+              </MagneticAnchor>
 
               <div className="flex items-center gap-2.5 pl-0.5">
-                <a
+                <MagneticAnchor
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Sayali Lakhe LinkedIn profile"
                   title="LinkedIn"
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-water)]"
+                  data-magnetic-hero="linkedin"
+                  maxX={4.5}
+                  maxY={4.5}
+                  strength={0.20}
+                  hoverScale={1.04}
+                  sheenRadius={46}
+                  sheenAlpha={0.20}
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
                 >
                   <Linkedin className="h-5 w-5" />
-                </a>
-                <a
+                </MagneticAnchor>
+                <MagneticAnchor
                   href={`mailto:${PROFILE.email}`}
                   aria-label="Email Sayali Lakhe"
                   title={PROFILE.email}
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-water)]"
+                  data-magnetic-hero="mail"
+                  maxX={4.5}
+                  maxY={4.5}
+                  strength={0.20}
+                  hoverScale={1.04}
+                  sheenRadius={46}
+                  sheenAlpha={0.20}
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
                 >
                   <Mail className="h-5 w-5" />
-                </a>
-                <a
+                </MagneticAnchor>
+                <MagneticAnchor
                   href={PROFILE.github}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Sayali Lakhe GitHub profile"
                   title="GitHub"
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-water)]"
+                  data-magnetic-hero="github"
+                  maxX={4.5}
+                  maxY={4.5}
+                  strength={0.20}
+                  hoverScale={1.04}
+                  sheenRadius={46}
+                  sheenAlpha={0.20}
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
                 >
                   <Github className="h-5 w-5" />
-                </a>
+                </MagneticAnchor>
               </div>
             </div>
           </div>
