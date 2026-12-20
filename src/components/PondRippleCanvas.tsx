@@ -93,9 +93,9 @@ const FRAGMENT_SHADER_SOURCE = `
     float depthFade = smoothstep(1.32, 0.06, radialDist);
 
     #ifdef MOBILE_GPU
-    vec3 darkDeepWater = vec3(0.018, 0.064, 0.112);
-    vec3 darkStone     = vec3(0.068, 0.188, 0.248);
-    vec3 darkBed       = mix(darkDeepWater, darkStone, depthFade * 0.72);
+    vec3 darkDeepWater = vec3(0.010, 0.038, 0.072);
+    vec3 darkStone     = vec3(0.042, 0.126, 0.178);
+    vec3 darkBed       = mix(darkDeepWater, darkStone, depthFade * 0.68);
 
     vec3 lightDeepWater = vec3(0.50, 0.80, 0.90);
     vec3 lightSand      = vec3(0.84, 0.95, 0.98);
@@ -105,10 +105,10 @@ const FRAGMENT_SHADER_SOURCE = `
     float sandRipple = sin(bedUv.x * 8.5 + bedUv.y * 4.2 + macro * 2.8) * 0.5 + 0.5;
     float bedTex = macro * 0.68 + sandRipple * 0.32;
 
-    vec3 darkDeepWater = vec3(0.018, 0.064, 0.112);
-    vec3 darkSilt      = vec3(0.030, 0.104, 0.158);
-    vec3 darkStone     = vec3(0.068, 0.188, 0.248);
-    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, bedTex), depthFade * (0.62 + 0.28 * macro));
+    vec3 darkDeepWater = vec3(0.010, 0.038, 0.072);
+    vec3 darkSilt      = vec3(0.018, 0.064, 0.106);
+    vec3 darkStone     = vec3(0.042, 0.126, 0.178);
+    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, bedTex), depthFade * (0.58 + 0.28 * macro));
 
     vec3 lightDeepWater = vec3(0.50, 0.80, 0.90);
     vec3 lightSilt      = vec3(0.62, 0.86, 0.93);
@@ -341,9 +341,9 @@ const FRAGMENT_SHADER_SOURCE = `
     float canopyShade = valueNoise(skySampleUv * 2.4 + vec2(uTime * 0.008, -uTime * 0.005));
     #endif
     vec3 darkSkyReflect = mix(
-      vec3(0.045, 0.175, 0.255),
-      vec3(0.24, 0.58, 0.70),
-      clamp(skySampleUv.y * 0.68 + canopyShade * 0.34 + topCone * 0.22, 0.0, 1.0)
+      vec3(0.028, 0.118, 0.184),
+      vec3(0.16, 0.44, 0.56),
+      clamp(skySampleUv.y * 0.68 + canopyShade * 0.34 + topCone * 0.20, 0.0, 1.0)
     );
     vec3 lightSkyReflect = mix(
       vec3(0.74, 0.89, 0.95),
@@ -363,10 +363,10 @@ const FRAGMENT_SHADER_SOURCE = `
     // Dark mode deep-ocean wave face relief
     waterColor = mix(
       waterColor,
-      vec3(0.012, 0.048, 0.088),
-      clamp(max(-sunSlope, 0.0) * 1.45, 0.0, 0.52) * (1.0 - uTheme)
+      vec3(0.006, 0.028, 0.056),
+      clamp(max(-sunSlope, 0.0) * 1.50, 0.0, 0.56) * (1.0 - uTheme)
     );
-    waterColor += vec3(0.16, 0.52, 0.64) * max(sunSlope, 0.0) * (0.34 + beamEnergy * 0.30) * (1.0 - uTheme);
+    waterColor += vec3(0.12, 0.42, 0.54) * max(sunSlope, 0.0) * (0.30 + beamEnergy * 0.28) * (1.0 - uTheme);
 
     // Light mode sunlit cerulean wave face relief
     waterColor = mix(
@@ -406,8 +406,8 @@ const FRAGMENT_SHADER_SOURCE = `
     waterColor -= vec3(0.14, 0.07, 0.03) * max(-h, 0.0) * uTheme * 0.20;
 
     // Overhead light-beam water pool & wave-surface reaction glow (synced with <LightRays />)
-    waterColor += mix(vec3(0.07, 0.38, 0.50), vec3(0.68, 0.95, 1.0), uTheme)
-                * beamEnergy * (0.13 + slopeMag * 0.22 + pulseWave * 0.18) * mix(1.0, 0.48, uTheme);
+    waterColor += mix(vec3(0.05, 0.30, 0.42), vec3(0.68, 0.95, 1.0), uTheme)
+                * beamEnergy * (0.095 + slopeMag * 0.20 + pulseWave * 0.18) * mix(0.84, 0.48, uTheme);
 
     gl_FragColor = vec4(clamp(waterColor, 0.0, 1.0), 1.0);
   }

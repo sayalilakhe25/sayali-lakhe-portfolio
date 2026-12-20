@@ -3,10 +3,10 @@
 @layer base {
   :root,
   [data-theme="dark"] {
-    --bg-pond: #071928;
-    --bg-surface: rgba(8, 24, 38, 0.82);
-    --bg-surface-solid: #0b1f30;
-    --bg-surface-hover: rgba(14, 36, 54, 0.90);
+    --bg-pond: #04101b;
+    --bg-surface: rgba(5, 17, 28, 0.85);
+    --bg-surface-solid: #071624;
+    --bg-surface-hover: rgba(10, 27, 42, 0.92);
     --border-hairline: rgba(148, 210, 226, 0.14);
     --border-strong: rgba(94, 234, 212, 0.36);
     --text-primary: #eaf4f8;
@@ -16,7 +16,7 @@
     --accent-cyan: #38bdf8;
     --cta-bg: #eaf4f8;
     --cta-text: #040a0e;
-    --nav-bg: rgba(6, 20, 32, 0.86);
+    --nav-bg: rgba(4, 14, 24, 0.88);
     --pill-bg: rgba(79, 209, 197, 0.08);
     --pill-border: rgba(79, 209, 197, 0.24);
     --shadow-card: 0 20px 50px -24px rgba(0, 0, 0, 0.75);
