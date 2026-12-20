@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { NAV_LINKS } from './data/portfolio';
 import { fastScrollToHash } from './utils/fastScroll';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useScrollSpy } from './hooks/useScrollSpy';
-import { useTheme } from './hooks/useTheme';
+import { PondTheme, useTheme } from './hooks/useTheme';
 import { PondRippleCanvas } from './components/PondRippleCanvas';
 import { PondFishCanvas } from './components/PondFishCanvas';
 import { Preloader } from './components/Preloader';
@@ -25,6 +26,99 @@ export function App() {
   const [calmWater, setCalmWater] = useState(false);
   const [selectedExperienceId, setSelectedExperienceId] = useState<string | null>(null);
   const [selectedCertId, setSelectedCertId] = useState<string | null>(null);
+  const [themeWave, setThemeWave] = useState<{
+    id: number;
+    x: number;
+    y: number;
+    size: number;
+    toTheme: PondTheme;
+  } | null>(null);
+  const waveTimerRef = useRef<number | null>(null);
+  const waveIdRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (waveTimerRef.current !== null) {
+        window.clearTimeout(waveTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleToggleTheme = useCallback(
+    (origin?: { x: number; y: number }) => {
+      const nextTheme: PondTheme = theme === 'dark' ? 'light' : 'dark';
+      const x = origin?.x ?? window.innerWidth - 132;
+      const y = origin?.y ?? 40;
+      const endRadius =
+        Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        ) + 24;
+
+      if (!reducedMotion) {
+        if (waveTimerRef.current !== null) {
+          window.clearTimeout(waveTimerRef.current);
+        }
+        waveIdRef.current += 1;
+        setThemeWave({
+          id: waveIdRef.current,
+          x,
+          y,
+          size: endRadius * 2,
+          toTheme: nextTheme,
+        });
+        waveTimerRef.current = window.setTimeout(() => {
+          setThemeWave(null);
+          waveTimerRef.current = null;
+        }, 760);
+      }
+
+      const docWithVT = document as Document & {
+        startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+      };
+
+      if (!reducedMotion && typeof docWithVT.startViewTransition === 'function') {
+        const transition = docWithVT.startViewTransition(() => {
+          flushSync(() => {
+            toggleTheme();
+          });
+          window.dispatchEvent(
+            new CustomEvent('pond-theme-transition', {
+              detail: { theme: nextTheme, x, y, instant: true },
+            })
+          );
+        });
+
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: 680,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)',
+              }
+            );
+          })
+          .catch(() => {
+            // Silently ignore aborted transition on rapid double-click
+          });
+      } else {
+        toggleTheme();
+        window.dispatchEvent(
+          new CustomEvent('pond-theme-transition', {
+            detail: { theme: nextTheme, x, y, instant: false },
+          })
+        );
+      }
+    },
+    [theme, toggleTheme, reducedMotion]
+  );
 
   const sectionIds = useMemo(
     () => ['hero', ...NAV_LINKS.map((l) => l.id), 'contact'],
@@ -84,7 +178,7 @@ export function App() {
       <Navbar
         activeSection={activeSection}
         theme={theme}
-        onToggleTheme={toggleTheme}
+        onToggleTheme={handleToggleTheme}
         calmWater={calmWater}
         onToggleCalmWater={() => setCalmWater((prev) => !prev)}
       />
@@ -116,6 +210,28 @@ export function App() {
           onToggleCalmWater={() => setCalmWater((prev) => !prev)}
         />
       </div>
+
+      {themeWave && (
+        <div
+          key={themeWave.id}
+          aria-hidden="true"
+          className="fixed inset-0 z-[100] pointer-events-none overflow-hidden"
+        >
+          <div
+            className="theme-wave-halo absolute rounded-full"
+            style={{
+              left: themeWave.x,
+              top: themeWave.y,
+              width: themeWave.size,
+              height: themeWave.size,
+              background:
+                themeWave.toTheme === 'light'
+                  ? 'radial-gradient(circle, transparent 64%, rgba(251, 191, 36, 0.24) 80%, rgba(56, 189, 248, 0.42) 93%, transparent 100%)'
+                  : 'radial-gradient(circle, transparent 64%, rgba(14, 165, 233, 0.22) 80%, rgba(79, 209, 197, 0.42) 93%, transparent 100%)',
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -706,7 +706,7 @@ export function PondRippleCanvas({
 
               currentThemeVal = themeSettled
                 ? targetTheme
-                : currentThemeVal + (targetTheme - currentThemeVal) * 0.12;
+                : currentThemeVal + (targetTheme - currentThemeVal) * 0.2;
               currentScrollOffset = scrollSettled
                 ? targetScrollOffset
                 : currentScrollOffset + (targetScrollOffset - currentScrollOffset) * 0.13;
@@ -766,6 +766,48 @@ export function PondRippleCanvas({
             rafId = requestAnimationFrame(renderWebGL);
           };
 
+          const onThemeTransition = (evt: Event) => {
+            const detail = (
+              evt as CustomEvent<{
+                theme: PondTheme;
+                x?: number;
+                y?: number;
+                instant?: boolean;
+              }>
+            ).detail;
+            if (!detail) return;
+            const target = detail.theme === 'light' ? 1 : 0;
+            themeTargetRef.current = target;
+            if (detail.instant) {
+              currentThemeVal = target;
+            }
+            if (
+              !staticModeRef.current &&
+              typeof detail.x === 'number' &&
+              typeof detail.y === 'number'
+            ) {
+              const nx = detail.x / Math.max(window.innerWidth, 1);
+              const ny = detail.y / Math.max(window.innerHeight, 1);
+              const ampBoost = target > 0.5 ? 1.3 : 1.0;
+              spawnRipple(nx, ny, 0.95 * ampBoost, 0.135, 44.0, 0.22, 0.036);
+            }
+            if (detail.instant && !isDisposed) {
+              const now = performance.now();
+              gl.uniform2f(uResolution, canvas.width, canvas.height);
+              gl.uniform1f(
+                uTime,
+                staticModeRef.current ? 0 : ((now - simStartMs) * 0.001) % 628.3185
+              );
+              gl.uniform1f(uTheme, currentThemeVal);
+              if (uScrollOffset) gl.uniform1f(uScrollOffset, currentScrollOffset);
+              if (uScrollVel) gl.uniform1f(uScrollVel, staticModeRef.current ? 0 : currentScrollVel);
+              if (uRipplesALoc) gl.uniform4fv(uRipplesALoc, ripplesA);
+              if (uRipplesBLoc) gl.uniform4fv(uRipplesBLoc, ripplesB);
+              gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
+          };
+
+          window.addEventListener('pond-theme-transition', onThemeTransition);
           rafId = requestAnimationFrame(renderWebGL);
 
           return () => {
@@ -773,6 +815,7 @@ export function PondRippleCanvas({
             cancelAnimationFrame(rafId);
             window.clearTimeout(resizeTimer);
             timeouts.forEach(clearTimeout);
+            window.removeEventListener('pond-theme-transition', onThemeTransition);
             window.removeEventListener('resize', handleResize);
             window.removeEventListener('pointermove', onPointerMove);
             window.removeEventListener('pointerdown', onPointerDown);

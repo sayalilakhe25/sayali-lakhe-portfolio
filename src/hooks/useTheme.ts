@@ -17,8 +17,12 @@ export function useTheme() {
     window.localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const toggleTheme = (): PondTheme => {
+    const next: PondTheme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    window.localStorage.setItem(STORAGE_KEY, next);
+    setTheme(next);
+    return next;
   };
 
   return { theme, setTheme, toggleTheme };

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { FileText, Menu, Moon, Sun, Waves, X } from 'lucide-react';
 import { NAV_LINKS, PROFILE, RESUME_URL } from '../data/portfolio';
 import { PondTheme } from '../hooks/useTheme';
@@ -6,7 +7,7 @@ import { PondTheme } from '../hooks/useTheme';
 interface NavbarProps {
   activeSection: string;
   theme: PondTheme;
-  onToggleTheme: () => void;
+  onToggleTheme: (origin?: { x: number; y: number }) => void;
   calmWater: boolean;
   onToggleCalmWater: () => void;
 }
@@ -19,9 +20,71 @@ export function Navbar({
   onToggleCalmWater,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const themeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const squashTimerRef = useRef<number | null>(null);
+  const [squashTick, setSquashTick] = useState(0);
+  const [isSquashing, setIsSquashing] = useState(false);
+
+  const resumeRef = useRef<HTMLAnchorElement | null>(null);
+  const [mag, setMag] = useState({
+    x: 0,
+    y: 0,
+    active: false,
+    glowX: 50,
+    glowY: 50,
+  });
+
+  useEffect(() => {
+    return () => {
+      if (squashTimerRef.current !== null) {
+        window.clearTimeout(squashTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleLinkClick = () => {
     setMobileOpen(false);
+  };
+
+  const handleThemeClick = () => {
+    const rect = themeBtnRef.current?.getBoundingClientRect();
+    const origin = rect
+      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      : undefined;
+
+    if (squashTimerRef.current !== null) {
+      window.clearTimeout(squashTimerRef.current);
+    }
+    setSquashTick((prev) => prev + 1);
+    setIsSquashing(false);
+    if (themeBtnRef.current) {
+      void themeBtnRef.current.offsetWidth;
+    }
+    setIsSquashing(true);
+    squashTimerRef.current = window.setTimeout(() => {
+      setIsSquashing(false);
+      squashTimerRef.current = null;
+    }, 540);
+
+    onToggleTheme(origin);
+  };
+
+  const handleResumePointerMove = (e: ReactPointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType === 'touch') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = resumeRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    const x = Math.max(-12, Math.min(12, dx * 0.34));
+    const y = Math.max(-8, Math.min(8, dy * 0.38));
+    const glowX = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+    const glowY = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
+    setMag({ x, y, active: true, glowX, glowY });
+  };
+
+  const handleResumePointerLeave = () => {
+    setMag({ x: 0, y: 0, active: false, glowX: 50, glowY: 50 });
   };
 
   return (
@@ -78,27 +141,82 @@ export function Navbar({
           </button>
 
           <button
+            ref={themeBtnRef}
             type="button"
-            onClick={onToggleTheme}
+            data-theme-toggle="true"
+            onClick={handleThemeClick}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} pond theme`}
             title={`Switch to ${theme === 'dark' ? 'Morning Pond (Light)' : 'Deep Pond (Dark)'}`}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+            className={`theme-toggle-btn relative overflow-visible inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] ${
+              isSquashing ? 'theme-toggle-squash' : ''
+            }`}
           >
-            {theme === 'dark' ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
+            {squashTick > 0 && (
+              <span
+                key={`burst-${squashTick}`}
+                aria-hidden="true"
+                className="theme-toggle-burst pointer-events-none absolute inset-0 rounded-full border-2"
+                style={{
+                  borderColor:
+                    theme === 'light'
+                      ? 'rgba(56, 189, 248, 0.75)'
+                      : 'rgba(251, 191, 36, 0.78)',
+                }}
+              />
             )}
+            <span
+              key={theme}
+              className="theme-icon-pop relative z-10 inline-flex items-center justify-center"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-amber-300" />
+              ) : (
+                <Moon className="h-4 w-4 text-sky-700" />
+              )}
+            </span>
           </button>
 
           <a
+            ref={resumeRef}
             href={RESUME_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--cta-bg)] px-5 py-2.5 font-mono-tech text-xs font-medium uppercase tracking-[0.12em] text-[var(--cta-text)] transition-transform duration-200 hover:-translate-y-0.5"
+            data-magnetic-resume="true"
+            onPointerMove={handleResumePointerMove}
+            onPointerLeave={handleResumePointerLeave}
+            style={{
+              transform: mag.active
+                ? `translate3d(${mag.x.toFixed(2)}px, ${mag.y.toFixed(2)}px, 0) scale(1.03)`
+                : 'translate3d(0px, 0px, 0px) scale(1)',
+              transition: mag.active
+                ? 'transform 85ms ease-out, box-shadow 200ms ease, border-color 200ms ease'
+                : 'transform 460ms cubic-bezier(0.22, 1.45, 0.36, 1), box-shadow 260ms ease, border-color 200ms ease',
+              boxShadow: mag.active ? 'var(--box-glow)' : undefined,
+            }}
+            className="magnetic-resume-btn hidden sm:inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--cta-bg)] px-5 py-2.5 font-mono-tech text-xs font-medium uppercase tracking-[0.12em] text-[var(--cta-text)]"
           >
-            <FileText className="h-4 w-4" />
-            Resume
+            <span
+              aria-hidden="true"
+              className="magnetic-resume-glow"
+              style={{
+                opacity: mag.active ? 1 : 0,
+                background: `radial-gradient(circle 72px at ${mag.glowX}% ${mag.glowY}%, rgba(79, 209, 197, 0.34), transparent 72%)`,
+              }}
+            />
+            <span
+              className="relative z-10 inline-flex items-center gap-2"
+              style={{
+                transform: mag.active
+                  ? `translate3d(${(mag.x * 0.38).toFixed(2)}px, ${(mag.y * 0.38).toFixed(2)}px, 0)`
+                  : 'translate3d(0px, 0px, 0px)',
+                transition: mag.active
+                  ? 'transform 85ms ease-out'
+                  : 'transform 460ms cubic-bezier(0.22, 1.45, 0.36, 1)',
+              }}
+            >
+              <FileText className="h-4 w-4" />
+              Resume
+            </span>
           </a>
 
           {/* Mobile Menu Toggle */}
