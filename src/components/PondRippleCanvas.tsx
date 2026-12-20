@@ -92,10 +92,10 @@ const FRAGMENT_SHADER_SOURCE = `
     float depthFade = smoothstep(1.25, 0.08, radialDist);
 
     #ifdef MOBILE_GPU
-    vec3 darkSilt      = vec3(0.012, 0.032, 0.044);
-    vec3 darkStone     = vec3(0.032, 0.080, 0.100);
-    vec3 darkDeepWater = vec3(0.013, 0.036, 0.050);
-    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * 0.58);
+    vec3 darkSilt      = vec3(0.036, 0.088, 0.118);
+    vec3 darkStone     = vec3(0.072, 0.162, 0.198);
+    vec3 darkDeepWater = vec3(0.034, 0.082, 0.112);
+    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * 0.66);
 
     vec3 lightSilt      = vec3(0.67, 0.81, 0.85);
     vec3 lightStone     = vec3(0.84, 0.92, 0.95);
@@ -105,10 +105,10 @@ const FRAGMENT_SHADER_SOURCE = `
     float macro = fbm2(bedUv * 3.4 + vec2(t * 0.006, -t * 0.005));
     float grain = fbm2(bedUv * 8.5 + vec2(4.2, -3.1));
 
-    vec3 darkSilt      = vec3(0.012, 0.032, 0.044);
-    vec3 darkStone     = mix(vec3(0.022, 0.058, 0.076), vec3(0.044, 0.106, 0.128), macro * 0.65 + grain * 0.35);
-    vec3 darkDeepWater = vec3(0.013, 0.036, 0.050);
-    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * (0.45 + 0.3 * macro));
+    vec3 darkSilt      = vec3(0.036, 0.088, 0.118);
+    vec3 darkStone     = mix(vec3(0.052, 0.122, 0.156), vec3(0.095, 0.198, 0.236), macro * 0.65 + grain * 0.35);
+    vec3 darkDeepWater = vec3(0.034, 0.082, 0.112);
+    vec3 darkBed       = mix(darkDeepWater, mix(darkSilt, darkStone, 0.8), depthFade * (0.55 + 0.32 * macro));
 
     vec3 lightSilt      = vec3(0.67, 0.81, 0.85);
     vec3 lightStone     = mix(vec3(0.75, 0.87, 0.91), vec3(0.92, 0.97, 0.98), macro * 0.65 + grain * 0.35);
@@ -304,10 +304,10 @@ const FRAGMENT_SHADER_SOURCE = `
     float waveFocus = clamp(1.0 + curv * 0.036, 0.45, 2.7);
     float causticFade = smoothstep(1.25, 0.06, radialDist);
 
-    vec3 darkCausticTint  = vec3(0.16, 0.56, 0.60);
+    vec3 darkCausticTint  = vec3(0.22, 0.64, 0.70);
     vec3 lightCausticTint = vec3(0.12, 0.74, 0.76);
     bedColor += mix(darkCausticTint, lightCausticTint, uTheme)
-              * causticPower * waveFocus * causticFade * mix(0.065, 0.105, uTheme);
+              * causticPower * waveFocus * causticFade * mix(0.095, 0.105, uTheme);
     bedColor -= vec3(0.09, 0.03, 0.01) * (1.0 - causticPower.g) * causticFade * uTheme * 0.15;
 
     // Physical Fresnel reflection using reflected view ray against sky & tree canopy
@@ -323,8 +323,8 @@ const FRAGMENT_SHADER_SOURCE = `
     float canopyShade = valueNoise(skySampleUv * 2.6 + vec2(uTime * 0.008, -uTime * 0.005));
     #endif
     vec3 darkSkyReflect = mix(
-      vec3(0.04, 0.14, 0.20),
-      vec3(0.18, 0.46, 0.54),
+      vec3(0.07, 0.21, 0.29),
+      vec3(0.24, 0.54, 0.64),
       clamp(skySampleUv.y * 0.72 + canopyShade * 0.34, 0.0, 1.0)
     );
     vec3 lightSkyReflect = mix(
@@ -821,9 +821,9 @@ export function PondRippleCanvas({
         grad.addColorStop(0.55, '#d5e9ef');
         grad.addColorStop(1, '#c2dfe7');
       } else {
-        grad.addColorStop(0, '#0d2630');
-        grad.addColorStop(0.5, '#07151d');
-        grad.addColorStop(1, '#040a0e');
+        grad.addColorStop(0, '#143b4a');
+        grad.addColorStop(0.5, '#0d2835');
+        grad.addColorStop(1, '#081924');
       }
 
       ctx.fillStyle = grad;

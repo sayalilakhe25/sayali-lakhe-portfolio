@@ -5,6 +5,7 @@ import { useReducedMotion } from './hooks/useReducedMotion';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { useTheme } from './hooks/useTheme';
 import { PondRippleCanvas } from './components/PondRippleCanvas';
+import { PondFishCanvas } from './components/PondFishCanvas';
 import { Preloader } from './components/Preloader';
 import { RippleCursor } from './components/RippleCursor';
 import { Navbar } from './components/Navbar';
@@ -64,6 +65,13 @@ export function App() {
 
       {/* Interactive Pond Water Ripple Surface */}
       <PondRippleCanvas
+        theme={theme}
+        reducedMotion={reducedMotion}
+        calmWater={calmWater}
+      />
+
+      {/* Realistic Submerged Koi Fish */}
+      <PondFishCanvas
         theme={theme}
         reducedMotion={reducedMotion}
         calmWater={calmWater}
