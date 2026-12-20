@@ -176,32 +176,34 @@ export function App() {
       {/* Overhead Volumetric Light Rays from Top-Center */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-[2] pointer-events-none select-none"
+        className={`fixed inset-0 pointer-events-none select-none ${
+          theme === 'dark' ? 'z-[45]' : 'z-[2]'
+        }`}
         style={{
           mixBlendMode: 'screen',
-          transform: 'translateZ(0)',
         }}
       >
         <LightRays
           raysOrigin="top-center"
-          raysColor={theme === 'dark' ? '#6ee7e7' : '#e6fbff'}
-          raysSpeed={calmWater || reducedMotion ? 0 : 0.62}
-          lightSpread={0.62}
-          rayLength={2.45}
-          rayDensity={1.15}
-          raySharpness={0.34}
-          glow={theme === 'dark' ? 0.62 : 0.48}
-          haze={0.26}
-          atmosphere={theme === 'dark' ? 0.85 : 0.35}
-          intensity={theme === 'dark' ? 0.92 : 0.82}
-          fadeDistance={1.05}
-          saturation={theme === 'dark' ? 1.05 : 0.7}
+          raysColor={theme === 'dark' ? '#d8f9ff' : '#ffffff'}
+          raysSpeed={calmWater || reducedMotion ? 0 : 0.72}
+          lightSpread={0.46}
+          rayLength={2.9}
+          rayDensity={1.75}
+          raySharpness={0.76}
+          glow={theme === 'dark' ? 0.60 : 0.65}
+          haze={0.22}
+          atmosphere={theme === 'dark' ? 0.78 : 0.25}
+          intensity={theme === 'dark' ? 1.38 : 1.2}
+          pulsating={!calmWater && !reducedMotion}
+          fadeDistance={1.15}
+          saturation={theme === 'dark' ? 1.05 : 0.65}
           followMouse={!calmWater && !reducedMotion}
           mouseInfluence={0.14}
           cursorShadow={!calmWater && !reducedMotion}
           clickPulse={!calmWater && !reducedMotion}
-          opacity={theme === 'dark' ? 0.62 : 0.44}
-          maxDevicePixelRatio={1.25}
+          opacity={theme === 'dark' ? 0.76 : 0.72}
+          maxDevicePixelRatio={1.35}
         />
       </div>
 

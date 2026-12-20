@@ -423,9 +423,9 @@ const FRAGMENT_SHADER_SOURCE = `
     waterColor -= vec3(0.02, 0.05, 0.07) * max(-h, 0.0) * 0.14 * (1.0 - uTheme);
     waterColor -= vec3(0.14, 0.07, 0.03) * max(-h, 0.0) * uTheme * 0.20;
 
-    // Overhead light-beam water pool & wave-surface reaction glow (synced with <LightRays />)
-    waterColor += mix(vec3(0.05, 0.30, 0.42), vec3(0.68, 0.95, 1.0), uTheme)
-                * beamEnergy * (0.095 + slopeMag * 0.20 + pulseWave * 0.18) * mix(0.84, 0.48, uTheme);
+    // Overhead light-beam water pool & wave-surface reaction glow (kept subtle so <LightRays /> shafts stand out sharply)
+    waterColor += mix(vec3(0.04, 0.24, 0.34), vec3(0.62, 0.92, 1.0), uTheme)
+                * beamEnergy * (0.045 + slopeMag * 0.16 + pulseWave * 0.18) * mix(0.75, 0.42, uTheme);
 
     gl_FragColor = vec4(clamp(waterColor, 0.0, 1.0), 1.0);
   }
