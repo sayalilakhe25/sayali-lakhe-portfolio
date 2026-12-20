@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { FileText, Menu, Moon, Sun, Waves, X } from 'lucide-react';
+import { FileText, Menu, Waves, X } from 'lucide-react';
 import { NAV_LINKS, PROFILE, RESUME_URL } from '../data/portfolio';
 import { PondTheme } from '../hooks/useTheme';
 
@@ -147,9 +147,11 @@ export function Navbar({
             onClick={handleThemeClick}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} pond theme`}
             title={`Switch to ${theme === 'dark' ? 'Morning Pond (Light)' : 'Deep Pond (Dark)'}`}
-            className={`theme-toggle-btn relative overflow-visible inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] ${
-              isSquashing ? 'theme-toggle-squash' : ''
-            }`}
+            className={`theme-toggle-btn relative overflow-visible inline-flex h-10 w-10 items-center justify-center rounded-full border bg-[var(--bg-surface-solid)] hover:border-[var(--border-strong)] ${
+              theme === 'dark'
+                ? 'border-amber-300/25 text-amber-300'
+                : 'border-sky-700/25 text-sky-800'
+            } ${isSquashing ? 'theme-toggle-squash' : ''}`}
           >
             {squashTick > 0 && (
               <span
@@ -169,9 +171,44 @@ export function Navbar({
               className="theme-icon-pop relative z-10 inline-flex items-center justify-center"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-amber-300" />
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-[19px] w-[19px] text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.45)]"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4.6" fill="currentColor" />
+                  <path
+                    d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M5.4 5.4l1.55 1.55M17.05 17.05l1.55 1.55M18.6 5.4l-1.55 1.55M6.95 17.05L5.4 18.6"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    opacity="0.88"
+                  />
+                </svg>
               ) : (
-                <Moon className="h-4 w-4 text-sky-700" />
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-[19px] w-[19px] text-sky-800"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M19.2 14.3A7.5 7.5 0 0 1 9.7 4.8a7.5 7.5 0 1 0 9.5 9.5Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M17.4 4.2l.75 1.85L20 6.8l-1.85.75-.75 1.85-.75-1.85L14.8 6.8l1.85-.75.75-1.85Z"
+                    fill="#0284c7"
+                  />
+                  <circle cx="20.4" cy="10.4" r="0.95" fill="#0ea5e9" />
+                </svg>
               )}
             </span>
           </button>
