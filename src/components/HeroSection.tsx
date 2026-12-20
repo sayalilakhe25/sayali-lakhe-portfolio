@@ -33,22 +33,6 @@ export function HeroSection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-12 items-center">
           {/* LEFT COLUMN: Identity, Introduction & Primary Actions */}
           <div className="lg:col-span-5 flex flex-col items-start">
-            {/* Status Pill */}
-            <div className="mb-5">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-4 py-2 transition-all duration-200 hover:border-[var(--accent-water)] hover:shadow-[0_0_24px_-4px_rgba(79,209,197,0.5)]">
-                <span className="relative flex h-2.5 w-2.5 items-center justify-center">
-                  <span
-                    aria-hidden="true"
-                    className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-water)] opacity-55"
-                  />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--accent-water)] brightness-125 shadow-[0_0_10px_2px_rgba(79,209,197,0.95),0_0_22px_5px_rgba(56,189,248,0.55)]" />
-                </span>
-                <span className="font-mono-tech text-xs sm:text-[13px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                  Open to Work &amp; Internships
-                </span>
-              </div>
-            </div>
-
             {/* Name & Title */}
             <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-[5.25rem] 2xl:text-[5.75rem] font-bold tracking-tight leading-[0.98] text-[var(--text-primary)]">
               {PROFILE.name}
