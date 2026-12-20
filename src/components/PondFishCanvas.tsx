@@ -1,5 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { PondTheme } from '../hooks/useTheme';
+import { createStarfishField, drawStarfishLayer, Starfish } from './pond/starfish';
+import {
+  createSharkPair,
+  drawSharkLayer,
+  nudgeSharksOnClick,
+  PondShark,
+  repositionSharksIfOut,
+  updateSharkPair,
+} from './pond/sharks';
 
 interface PondFishCanvasProps {
   theme: PondTheme;
@@ -906,6 +915,12 @@ export function PondFishCanvas({
 
     const fishes: PondFish[] = [];
     const surfaceRings: SurfaceRing[] = [];
+    let starfishes: Starfish[] = [];
+    let sharks: PondShark[] = [];
+    let docHeight = Math.max(
+      document.documentElement.scrollHeight,
+      window.innerHeight * 3.5
+    );
 
     const spawnSurfaceRing = (x: number, y: number, maxR: number, alpha: number) => {
       if (surfaceRings.length >= MAX_RINGS) {
@@ -979,6 +994,10 @@ export function PondFishCanvas({
           );
         }
       }
+
+      docHeight = Math.max(document.documentElement.scrollHeight, viewH * 3.5);
+      starfishes = createStarfishField(viewW, viewH, docHeight, isMobile);
+      repositionSharksIfOut(sharks, viewW, viewH);
     };
 
     applySize(true);
@@ -986,6 +1005,27 @@ export function PondFishCanvas({
     for (let i = 0; i < blueprints.length; i++) {
       fishes.push(createFishFromBlueprint(blueprints[i], i, viewW, viewH));
     }
+    sharks = createSharkPair(viewW, viewH, isMobile);
+
+    // Passive scroll tracking for seabed starfish parallax and scroll-following shark pair
+    let lastScrollY = window.scrollY;
+    let currentScrollY = lastScrollY;
+    let pendingScrollDelta = 0;
+    let scrollVel = 0;
+    let lastScrollMs = performance.now();
+
+    const onScroll = () => {
+      const now = performance.now();
+      const nextY = window.scrollY;
+      const dy = nextY - lastScrollY;
+      const dtScroll = Math.max(0.016, (now - lastScrollMs) * 0.001);
+      lastScrollY = nextY;
+      lastScrollMs = now;
+      currentScrollY = nextY;
+      pendingScrollDelta += dy;
+      const instantVel = Math.max(-2400, Math.min(2400, dy / dtScroll));
+      scrollVel = scrollVel * 0.35 + instantVel * 0.65;
+    };
 
     let hasPointer = false;
     let pointerX = viewW * 0.5;
@@ -1040,6 +1080,8 @@ export function PondFishCanvas({
           triggerFear(fish, cx, cy, 1.0, true);
         }
       }
+      // Sharks react with a calm, dignified banking curve rather than panicking
+      nudgeSharksOnClick(sharks, cx, cy);
     };
 
     const onResize = () => {
@@ -1049,12 +1091,20 @@ export function PondFishCanvas({
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
 
-    const drawAll = () => {
+    const drawAll = (timeSec: number) => {
       ctx.clearRect(0, 0, viewW, viewH);
       const isLight = themeRef.current === 'light';
 
+      // 1. Seabed starfish floor (scroll parallax)
+      drawStarfishLayer(ctx, starfishes, currentScrollY, viewW, viewH, timeSec, isLight);
+
+      // 2. Deep paired male & female sharks
+      drawSharkLayer(ctx, sharks, isLight);
+
+      // 3. Mid/shallow pond fish (sorted deepest first)
       const sorted = [...fishes].sort((a, b) => b.depth - a.depth);
       for (const fish of sorted) {
         drawFish(ctx, fish, isLight);
@@ -1079,7 +1129,7 @@ export function PondFishCanvas({
     };
 
     if (reducedRef.current) {
-      drawAll();
+      drawAll(0);
     }
 
     let rafId = 0;
@@ -1093,7 +1143,7 @@ export function PondFishCanvas({
       if (!document.hidden) {
         if (reducedRef.current) {
           if (!staticDrawn) {
-            drawAll();
+            drawAll(0);
             staticDrawn = true;
           }
           rafId = requestAnimationFrame(tick);
@@ -1109,6 +1159,23 @@ export function PondFishCanvas({
         lastDrawMs = now;
         const dt = Math.min(0.05, elapsedMs * 0.001);
         const speedScale = calmRef.current ? 0.50 : 1.0;
+        const timeSec = now * 0.001;
+
+        // Consume scroll delta & smoothly decay scroll velocity
+        const stepScrollDelta = pendingScrollDelta;
+        pendingScrollDelta = 0;
+        scrollVel *= Math.exp(-3.8 * dt);
+
+        updateSharkPair(
+          sharks,
+          dt,
+          viewW,
+          viewH,
+          stepScrollDelta,
+          scrollVel,
+          speedScale,
+          isMobile
+        );
 
         pointerSpeed *= Math.exp(-3.4 * dt);
         const interestAlpha = 1 - Math.exp(-0.42 * dt);
@@ -1247,6 +1314,17 @@ export function PondFishCanvas({
                 steerX += (cx / cDist) * 0.38;
                 steerY += (cy / cDist) * 0.38;
               }
+              // Subtle natural predator avoidance: tiny minnows part away from sharks
+              for (const shark of sharks) {
+                const sdx = fish.x - shark.x;
+                const sdy = fish.y - shark.y;
+                const sd = Math.hypot(sdx, sdy);
+                if (sd < 115 && sd > 1) {
+                  const avoid = ((115 - sd) / 115) * 1.9;
+                  steerX += (sdx / sd) * avoid;
+                  steerY += (sdy / sd) * avoid;
+                }
+              }
             }
 
             // Gentle separation from other fish
@@ -1303,7 +1381,7 @@ export function PondFishCanvas({
           updateFishSpine(fish, dt, speedScale);
         }
 
-        drawAll();
+        drawAll(timeSec);
       }
 
       rafId = requestAnimationFrame(tick);
@@ -1317,6 +1395,7 @@ export function PondFishCanvas({
       window.clearTimeout(resizeTimer);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
     };
   }, []);
