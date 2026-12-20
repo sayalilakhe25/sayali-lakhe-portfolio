@@ -120,31 +120,31 @@ function makeShark(
     widthProfile: SHARK_WIDTH_WEIGHTS.map((w) => halfWidth * w),
     palette: isFemale
       ? {
-          dorsalDark: '#214054',
+          dorsalDark: '#487690',
           dorsalLight: '#2d5268',
-          flankDark: '#4d7388',
+          flankDark: '#8ab4ca',
           flankLight: '#60869b',
-          finRootDark: 'rgba(34, 64, 84, 0.92)',
+          finRootDark: 'rgba(84, 134, 160, 0.96)',
           finRootLight: 'rgba(46, 80, 102, 0.90)',
-          // Subtle darker reef-shark fin tips fading gracefully
-          finTipDark: 'rgba(10, 22, 32, 0.36)',
+          // Crisp moonlit reef-shark fin tips in dark mode, natural shaded tips in light mode
+          finTipDark: 'rgba(130, 178, 200, 0.56)',
           finTipLight: 'rgba(16, 34, 48, 0.34)',
-          gillDark: 'rgba(6, 18, 28, 0.36)',
+          gillDark: 'rgba(10, 28, 42, 0.52)',
           gillLight: 'rgba(10, 26, 38, 0.32)',
-          eye: 'rgba(8, 20, 28, 0.74)',
+          eye: 'rgba(8, 20, 28, 0.86)',
         }
       : {
-          dorsalDark: '#2c4c5e',
+          dorsalDark: '#56859e',
           dorsalLight: '#385e72',
-          flankDark: '#5b7f92',
+          flankDark: '#9bc2d6',
           flankLight: '#7092a4',
-          finRootDark: 'rgba(42, 72, 90, 0.90)',
+          finRootDark: 'rgba(98, 148, 174, 0.95)',
           finRootLight: 'rgba(54, 88, 108, 0.88)',
-          finTipDark: 'rgba(12, 26, 36, 0.36)',
+          finTipDark: 'rgba(146, 192, 212, 0.58)',
           finTipLight: 'rgba(20, 40, 52, 0.34)',
-          gillDark: 'rgba(6, 18, 28, 0.34)',
+          gillDark: 'rgba(10, 28, 42, 0.48)',
           gillLight: 'rgba(10, 26, 38, 0.30)',
-          eye: 'rgba(8, 20, 28, 0.74)',
+          eye: 'rgba(8, 20, 28, 0.86)',
         },
   };
 
@@ -659,7 +659,7 @@ function drawHeterocercalTail(
 
 function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, timeSec: number, isLight: boolean) {
   const { nx, ny } = getSharkNormals(shark);
-  const baseAlpha = isLight ? 0.66 : 0.72;
+  const baseAlpha = isLight ? 0.66 : 0.90;
 
   // Pass 1: Diffused 2-layer bottom cast shadow (zero shadowBlur)
   const shX = 20 * shark.depth;
@@ -704,6 +704,14 @@ function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, timeSec: num
   ctx.fill();
 
   ctx.clip();
+  // Subtle moonlit rim highlight along body contour in dark mode for crisp underwater separation
+  if (!isLight) {
+    traceSharkBody(ctx, shark, nx, ny, 0, 0, 1.0);
+    ctx.strokeStyle = 'rgba(182, 232, 250, 0.30)';
+    ctx.lineWidth = Math.max(1.6, shark.size * 0.016);
+    ctx.stroke();
+  }
+
   // Soft wet dorsal caustic light sheen along spine
   const causticShift = Math.sin(timeSec * 1.15 + shark.swimPhase * 0.15) * 0.06;
   ctx.beginPath();
@@ -713,7 +721,7 @@ function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, timeSec: num
   }
   ctx.strokeStyle = isLight
     ? `rgba(218, 242, 250, ${(0.22 + causticShift).toFixed(3)})`
-    : `rgba(148, 208, 232, ${(0.18 + causticShift).toFixed(3)})`;
+    : `rgba(196, 238, 255, ${(0.34 + causticShift).toFixed(3)})`;
   ctx.lineWidth = Math.max(3.5, shark.size * 0.056);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -743,8 +751,8 @@ function drawShark(ctx: CanvasRenderingContext2D, shark: PondShark, timeSec: num
     }
   }
 
-  // Deep-ocean veil tint
-  ctx.fillStyle = isLight ? 'rgba(164, 218, 236, 0.22)' : 'rgba(8, 38, 60, 0.24)';
+  // Deep-ocean veil tint (lighter in dark mode so sharks remain crisp & clearly visible)
+  ctx.fillStyle = isLight ? 'rgba(164, 218, 236, 0.22)' : 'rgba(18, 68, 96, 0.08)';
   ctx.fillRect(shark.x - shark.size * 1.4, shark.y - shark.size * 1.4, shark.size * 2.8, shark.size * 2.8);
   ctx.restore();
 

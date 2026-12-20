@@ -184,138 +184,138 @@ const SPECIES_MORPHOLOGY: Record<FishSpecies, SpeciesMorphology> = {
 
 const PALETTES = {
   butterflyKohaku: {
-    bodyDark: '#d0d9dc',
+    bodyDark: '#edf5f7',
     bodyLight: '#eef3f4',
-    dorsalSheenDark: 'rgba(244, 250, 252, 0.36)',
+    dorsalSheenDark: 'rgba(255, 255, 255, 0.56)',
     dorsalSheenLight: 'rgba(255, 255, 255, 0.55)',
     markings: [
-      { colorDark: 'rgba(188, 78, 52, 0.86)', colorLight: 'rgba(208, 82, 50, 0.88)', segStart: 0.5, segEnd: 3.0, sideBias: 0.14, widthScale: 0.96, seed: 2.7 },
-      { colorDark: 'rgba(176, 72, 48, 0.80)', colorLight: 'rgba(196, 78, 48, 0.82)', segStart: 3.7, segEnd: 6.1, sideBias: -0.16, widthScale: 0.92, seed: 5.4 },
-      { colorDark: 'rgba(168, 74, 52, 0.68)', colorLight: 'rgba(190, 82, 54, 0.72)', segStart: 6.8, segEnd: 8.1, sideBias: 0.10, widthScale: 0.76, seed: 7.2 },
+      { colorDark: 'rgba(232, 92, 58, 0.92)', colorLight: 'rgba(208, 82, 50, 0.88)', segStart: 0.5, segEnd: 3.0, sideBias: 0.14, widthScale: 0.96, seed: 2.7 },
+      { colorDark: 'rgba(218, 84, 52, 0.88)', colorLight: 'rgba(196, 78, 48, 0.82)', segStart: 3.7, segEnd: 6.1, sideBias: -0.16, widthScale: 0.92, seed: 5.4 },
+      { colorDark: 'rgba(208, 88, 58, 0.78)', colorLight: 'rgba(190, 82, 54, 0.72)', segStart: 6.8, segEnd: 8.1, sideBias: 0.10, widthScale: 0.76, seed: 7.2 },
     ],
-    finBaseDark: 'rgba(224, 236, 240, 0.38)',
+    finBaseDark: 'rgba(240, 249, 252, 0.56)',
     finBaseLight: 'rgba(248, 252, 254, 0.50)',
-    finRayDark: 'rgba(238, 246, 248, 0.28)',
+    finRayDark: 'rgba(255, 255, 255, 0.42)',
     finRayLight: 'rgba(148, 174, 184, 0.30)',
-    dorsalDark: 'rgba(232, 242, 246, 0.30)',
+    dorsalDark: 'rgba(246, 252, 255, 0.48)',
     dorsalLight: 'rgba(254, 255, 255, 0.44)',
     eye: '#0e1f29',
   } as KoiPalette,
   butterflyYamabuki: {
-    bodyDark: '#d4b86a',
+    bodyDark: '#edd07c',
     bodyLight: '#e0be60',
-    dorsalSheenDark: 'rgba(252, 234, 172, 0.38)',
+    dorsalSheenDark: 'rgba(255, 244, 194, 0.54)',
     dorsalSheenLight: 'rgba(255, 244, 198, 0.50)',
     markings: [
-      { colorDark: 'rgba(194, 142, 54, 0.58)', colorLight: 'rgba(202, 148, 52, 0.56)', segStart: 1.2, segEnd: 4.5, sideBias: 0.08, widthScale: 0.84, seed: 1.6 },
-      { colorDark: 'rgba(242, 224, 162, 0.48)', colorLight: 'rgba(255, 240, 188, 0.48)', segStart: 5.0, segEnd: 7.3, sideBias: -0.10, widthScale: 0.74, seed: 4.9 },
+      { colorDark: 'rgba(224, 164, 64, 0.68)', colorLight: 'rgba(202, 148, 52, 0.56)', segStart: 1.2, segEnd: 4.5, sideBias: 0.08, widthScale: 0.84, seed: 1.6 },
+      { colorDark: 'rgba(255, 238, 178, 0.58)', colorLight: 'rgba(255, 240, 188, 0.48)', segStart: 5.0, segEnd: 7.3, sideBias: -0.10, widthScale: 0.74, seed: 4.9 },
     ],
-    finBaseDark: 'rgba(238, 218, 152, 0.36)',
+    finBaseDark: 'rgba(252, 234, 168, 0.54)',
     finBaseLight: 'rgba(252, 234, 168, 0.46)',
-    finRayDark: 'rgba(252, 238, 188, 0.26)',
+    finRayDark: 'rgba(255, 246, 206, 0.40)',
     finRayLight: 'rgba(176, 138, 62, 0.28)',
-    dorsalDark: 'rgba(246, 228, 168, 0.30)',
+    dorsalDark: 'rgba(255, 240, 184, 0.46)',
     dorsalLight: 'rgba(255, 242, 192, 0.40)',
     eye: '#122028',
   } as KoiPalette,
   koiChampagne: {
-    bodyDark: '#c6b092',
+    bodyDark: '#ebd2a8',
     bodyLight: '#d9bc94',
-    dorsalSheenDark: 'rgba(242, 228, 204, 0.34)',
+    dorsalSheenDark: 'rgba(255, 246, 226, 0.52)',
     dorsalSheenLight: 'rgba(255, 245, 224, 0.42)',
     markings: [
-      { colorDark: 'rgba(182, 114, 72, 0.72)', colorLight: 'rgba(198, 122, 74, 0.65)', segStart: 1.0, segEnd: 3.4, sideBias: -0.18, widthScale: 0.92, seed: 1.3 },
-      { colorDark: 'rgba(164, 96, 62, 0.56)', colorLight: 'rgba(188, 110, 68, 0.52)', segStart: 4.8, segEnd: 6.7, sideBias: 0.22, widthScale: 0.80, seed: 4.1 },
+      { colorDark: 'rgba(226, 134, 72, 0.84)', colorLight: 'rgba(198, 122, 74, 0.65)', segStart: 1.0, segEnd: 3.4, sideBias: -0.18, widthScale: 0.92, seed: 1.3 },
+      { colorDark: 'rgba(208, 118, 66, 0.70)', colorLight: 'rgba(188, 110, 68, 0.52)', segStart: 4.8, segEnd: 6.7, sideBias: 0.22, widthScale: 0.80, seed: 4.1 },
     ],
-    finBaseDark: 'rgba(220, 205, 184, 0.34)',
+    finBaseDark: 'rgba(246, 232, 206, 0.54)',
     finBaseLight: 'rgba(245, 232, 210, 0.44)',
-    finRayDark: 'rgba(240, 226, 202, 0.22)',
+    finRayDark: 'rgba(255, 244, 222, 0.36)',
     finRayLight: 'rgba(184, 152, 112, 0.26)',
-    dorsalDark: 'rgba(232, 216, 192, 0.28)',
+    dorsalDark: 'rgba(252, 238, 214, 0.44)',
     dorsalLight: 'rgba(250, 238, 218, 0.36)',
     eye: '#0e1e28',
   } as KoiPalette,
   koiShowa: {
-    bodyDark: '#adbcc4',
+    bodyDark: '#d6e3ea',
     bodyLight: '#d3dce0',
-    dorsalSheenDark: 'rgba(224, 236, 242, 0.30)',
+    dorsalSheenDark: 'rgba(248, 253, 255, 0.48)',
     dorsalSheenLight: 'rgba(248, 252, 255, 0.45)',
     markings: [
-      { colorDark: 'rgba(34, 50, 62, 0.82)', colorLight: 'rgba(38, 52, 62, 0.80)', segStart: 1.3, segEnd: 3.6, sideBias: 0.20, widthScale: 0.90, seed: 3.2 },
-      { colorDark: 'rgba(164, 86, 62, 0.72)', colorLight: 'rgba(186, 94, 62, 0.72)', segStart: 3.8, segEnd: 5.5, sideBias: -0.24, widthScale: 0.84, seed: 6.1 },
-      { colorDark: 'rgba(30, 44, 56, 0.78)', colorLight: 'rgba(36, 50, 60, 0.74)', segStart: 5.8, segEnd: 7.7, sideBias: 0.08, widthScale: 0.86, seed: 8.5 },
+      { colorDark: 'rgba(38, 58, 74, 0.84)', colorLight: 'rgba(38, 52, 62, 0.80)', segStart: 1.3, segEnd: 3.6, sideBias: 0.20, widthScale: 0.90, seed: 3.2 },
+      { colorDark: 'rgba(218, 102, 68, 0.84)', colorLight: 'rgba(186, 94, 62, 0.72)', segStart: 3.8, segEnd: 5.5, sideBias: -0.24, widthScale: 0.84, seed: 6.1 },
+      { colorDark: 'rgba(34, 52, 66, 0.80)', colorLight: 'rgba(36, 50, 60, 0.74)', segStart: 5.8, segEnd: 7.7, sideBias: 0.08, widthScale: 0.86, seed: 8.5 },
     ],
-    finBaseDark: 'rgba(188, 204, 212, 0.30)',
+    finBaseDark: 'rgba(224, 238, 246, 0.48)',
     finBaseLight: 'rgba(224, 234, 238, 0.42)',
-    finRayDark: 'rgba(218, 230, 236, 0.20)',
+    finRayDark: 'rgba(242, 250, 254, 0.34)',
     finRayLight: 'rgba(122, 146, 156, 0.28)',
-    dorsalDark: 'rgba(202, 216, 224, 0.24)',
+    dorsalDark: 'rgba(232, 244, 250, 0.40)',
     dorsalLight: 'rgba(232, 240, 244, 0.34)',
     eye: '#0c1b24',
   } as KoiPalette,
   fantailSakura: {
-    bodyDark: '#df9c6f',
+    bodyDark: '#f7b27a',
     bodyLight: '#e99e66',
-    dorsalSheenDark: 'rgba(255, 224, 198, 0.36)',
+    dorsalSheenDark: 'rgba(255, 242, 224, 0.56)',
     dorsalSheenLight: 'rgba(255, 242, 226, 0.48)',
     markings: [
-      { colorDark: 'rgba(246, 236, 228, 0.70)', colorLight: 'rgba(255, 248, 242, 0.76)', segStart: 2.2, segEnd: 4.9, sideBias: -0.18, widthScale: 0.88, seed: 3.9 },
-      { colorDark: 'rgba(204, 96, 62, 0.62)', colorLight: 'rgba(218, 98, 56, 0.68)', segStart: 0.7, segEnd: 2.6, sideBias: 0.16, widthScale: 0.86, seed: 1.4 },
+      { colorDark: 'rgba(255, 248, 242, 0.84)', colorLight: 'rgba(255, 248, 242, 0.76)', segStart: 2.2, segEnd: 4.9, sideBias: -0.18, widthScale: 0.88, seed: 3.9 },
+      { colorDark: 'rgba(236, 108, 64, 0.76)', colorLight: 'rgba(218, 98, 56, 0.68)', segStart: 0.7, segEnd: 2.6, sideBias: 0.16, widthScale: 0.86, seed: 1.4 },
     ],
-    finBaseDark: 'rgba(252, 224, 202, 0.38)',
+    finBaseDark: 'rgba(255, 234, 214, 0.58)',
     finBaseLight: 'rgba(255, 236, 218, 0.50)',
-    finRayDark: 'rgba(255, 234, 214, 0.28)',
+    finRayDark: 'rgba(255, 244, 230, 0.42)',
     finRayLight: 'rgba(196, 134, 96, 0.28)',
-    dorsalDark: 'rgba(252, 226, 204, 0.30)',
+    dorsalDark: 'rgba(255, 238, 220, 0.46)',
     dorsalLight: 'rgba(255, 238, 220, 0.40)',
     eye: '#111e26',
   } as KoiPalette,
   veilCometSapphire: {
-    bodyDark: '#2e8da0',
+    bodyDark: '#4cd4e2',
     bodyLight: '#287a90',
-    dorsalSheenDark: 'rgba(130, 240, 238, 0.44)',
+    dorsalSheenDark: 'rgba(184, 252, 252, 0.64)',
     dorsalSheenLight: 'rgba(148, 242, 240, 0.48)',
     markings: [
-      { colorDark: 'rgba(18, 62, 86, 0.72)', colorLight: 'rgba(16, 56, 80, 0.68)', segStart: 1.1, segEnd: 4.2, sideBias: 0.0, widthScale: 0.80, seed: 2.1 },
-      { colorDark: 'rgba(92, 224, 224, 0.48)', colorLight: 'rgba(84, 212, 216, 0.46)', segStart: 4.4, segEnd: 7.4, sideBias: 0.12, widthScale: 0.74, seed: 5.8 },
+      { colorDark: 'rgba(24, 106, 138, 0.72)', colorLight: 'rgba(16, 56, 80, 0.68)', segStart: 1.1, segEnd: 4.2, sideBias: 0.0, widthScale: 0.80, seed: 2.1 },
+      { colorDark: 'rgba(136, 246, 244, 0.66)', colorLight: 'rgba(84, 212, 216, 0.46)', segStart: 4.4, segEnd: 7.4, sideBias: 0.12, widthScale: 0.74, seed: 5.8 },
     ],
-    finBaseDark: 'rgba(104, 222, 228, 0.38)',
+    finBaseDark: 'rgba(142, 244, 248, 0.58)',
     finBaseLight: 'rgba(92, 198, 210, 0.44)',
-    finRayDark: 'rgba(168, 246, 244, 0.28)',
+    finRayDark: 'rgba(212, 254, 254, 0.44)',
     finRayLight: 'rgba(34, 114, 132, 0.30)',
-    dorsalDark: 'rgba(124, 234, 234, 0.34)',
+    dorsalDark: 'rgba(164, 248, 248, 0.50)',
     dorsalLight: 'rgba(106, 214, 222, 0.38)',
     eye: '#081b24',
   } as KoiPalette,
   minnowMedakaA: {
-    bodyDark: '#c6dde2',
+    bodyDark: '#e8f6fa',
     bodyLight: '#7faab4',
-    dorsalSheenDark: 'rgba(232, 248, 250, 0.40)',
+    dorsalSheenDark: 'rgba(255, 255, 255, 0.60)',
     dorsalSheenLight: 'rgba(218, 240, 244, 0.38)',
     markings: [
-      { colorDark: 'rgba(180, 212, 220, 0.44)', colorLight: 'rgba(92, 138, 150, 0.42)', segStart: 1.4, segEnd: 5.8, sideBias: 0.0, widthScale: 0.62, seed: 1.1 },
+      { colorDark: 'rgba(168, 226, 240, 0.56)', colorLight: 'rgba(92, 138, 150, 0.42)', segStart: 1.4, segEnd: 5.8, sideBias: 0.0, widthScale: 0.62, seed: 1.1 },
     ],
-    finBaseDark: 'rgba(214, 236, 240, 0.32)',
+    finBaseDark: 'rgba(234, 248, 252, 0.52)',
     finBaseLight: 'rgba(154, 196, 206, 0.34)',
-    finRayDark: 'rgba(232, 246, 248, 0.20)',
+    finRayDark: 'rgba(250, 254, 255, 0.34)',
     finRayLight: 'rgba(84, 122, 134, 0.22)',
-    dorsalDark: 'rgba(210, 234, 240, 0.20)',
+    dorsalDark: 'rgba(232, 248, 252, 0.36)',
     dorsalLight: 'rgba(148, 190, 202, 0.22)',
     eye: '#0a1a22',
   } as KoiPalette,
   minnowMedakaB: {
-    bodyDark: '#d8cfa8',
+    bodyDark: '#f2e6ba',
     bodyLight: '#c4a678',
-    dorsalSheenDark: 'rgba(250, 242, 204, 0.38)',
+    dorsalSheenDark: 'rgba(255, 250, 222, 0.56)',
     dorsalSheenLight: 'rgba(246, 230, 194, 0.38)',
     markings: [
-      { colorDark: 'rgba(196, 174, 120, 0.46)', colorLight: 'rgba(164, 132, 86, 0.44)', segStart: 1.8, segEnd: 5.4, sideBias: 0.05, widthScale: 0.60, seed: 3.7 },
+      { colorDark: 'rgba(222, 194, 128, 0.58)', colorLight: 'rgba(164, 132, 86, 0.44)', segStart: 1.8, segEnd: 5.4, sideBias: 0.05, widthScale: 0.60, seed: 3.7 },
     ],
-    finBaseDark: 'rgba(236, 224, 186, 0.32)',
+    finBaseDark: 'rgba(250, 238, 196, 0.50)',
     finBaseLight: 'rgba(214, 190, 150, 0.34)',
-    finRayDark: 'rgba(248, 238, 206, 0.20)',
+    finRayDark: 'rgba(255, 248, 220, 0.32)',
     finRayLight: 'rgba(138, 112, 74, 0.22)',
-    dorsalDark: 'rgba(232, 220, 182, 0.20)',
+    dorsalDark: 'rgba(248, 236, 196, 0.34)',
     dorsalLight: 'rgba(208, 184, 146, 0.22)',
     eye: '#0e1d26',
   } as KoiPalette,
@@ -793,10 +793,10 @@ function drawFish(ctx: CanvasRenderingContext2D, fish: PondFish, isLight: boolea
     fish.species === 'minnow'
       ? isLight
         ? 0.56 + depthFactor * 0.22
-        : 0.54 + depthFactor * 0.22
+        : 0.78 + depthFactor * 0.16
       : isLight
         ? 0.62 + depthFactor * 0.20
-        : 0.58 + depthFactor * 0.22;
+        : 0.82 + depthFactor * 0.14;
 
   // Pass 1: Cast shadow (2-layer feathered for big/medium fish, fast single for minnows)
   const shOffX = (fish.species === 'minnow' ? 10 : 16) * fish.depth;
@@ -834,8 +834,8 @@ function drawFish(ctx: CanvasRenderingContext2D, fish: PondFish, isLight: boolea
   }
 
   traceBodyPath(ctx, fish, nx, ny, 0, 0, 1.0);
-  ctx.strokeStyle = isLight ? 'rgba(18, 48, 60, 0.16)' : 'rgba(4, 14, 22, 0.30)';
-  ctx.lineWidth = Math.max(1.4, fish.size * 0.055);
+  ctx.strokeStyle = isLight ? 'rgba(18, 48, 60, 0.16)' : 'rgba(204, 244, 255, 0.24)';
+  ctx.lineWidth = Math.max(1.2, fish.size * (isLight ? 0.055 : 0.032));
   ctx.stroke();
 
   ctx.beginPath();
@@ -851,7 +851,7 @@ function drawFish(ctx: CanvasRenderingContext2D, fish: PondFish, isLight: boolea
 
   ctx.fillStyle = isLight
     ? `rgba(180, 222, 232, ${(fish.depth - 0.24) * 0.28})`
-    : `rgba(14, 48, 64, ${(fish.depth - 0.22) * 0.32})`;
+    : `rgba(18, 62, 84, ${(fish.depth - 0.22) * 0.10})`;
   ctx.fillRect(
     fish.x - fish.size * 1.6,
     fish.y - fish.size * 1.6,
