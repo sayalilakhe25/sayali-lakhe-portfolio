@@ -76,16 +76,23 @@ const FRAGMENT_SHADER_SOURCE = `
     return valueNoise(p) * 0.65 + valueNoise(p * 2.07 + vec2(17.1, 31.7)) * 0.35;
   }
 
-  // Loop-free domain-warped organic cellular caustics for crisp natural underwater light webs
+  // Loop-free domain-warped sharp caustic filament web with luminous crossing nodes
   float fastCaustics(vec2 uv, float t) {
-    vec2 p1 = uv + vec2(sin(uv.y * 1.35 + t * 0.45), cos(uv.x * 1.25 - t * 0.38)) * 0.42;
-    vec2 p2 = uv * 1.18 + vec2(cos(uv.y * 1.6 - t * 0.52), sin(uv.x * 1.5 + t * 0.41)) * 0.36;
-    float a = sin(p1.x * 2.6 + t * 0.55) * cos(p1.y * 2.4 - t * 0.42);
-    float b = sin((p2.x + p2.y) * 2.2 - t * 0.48) * cos((p2.x - p2.y) * 2.5 + t * 0.36);
-    float c1 = clamp(1.0 - abs(a), 0.0, 1.0);
-    float c2 = clamp(1.0 - abs(b), 0.0, 1.0);
-    float net = c1 * c1 * c1 * 0.58 + c2 * c2 * c2 * 0.52;
-    return clamp(net * 1.12, 0.0, 1.0);
+    vec2 w1 = vec2(sin(uv.y * 1.45 + t * 0.24), cos(uv.x * 1.35 - t * 0.20)) * 0.52;
+    vec2 p1 = uv + w1;
+    vec2 w2 = vec2(cos(uv.y * 1.85 - t * 0.28), sin(uv.x * 1.75 + t * 0.22)) * 0.44;
+    vec2 p2 = uv * 1.32 + w2 + vec2(3.7, 1.9);
+
+    float a = sin(p1.x * 2.5 + t * 0.26) + cos(p1.y * 2.4 - t * 0.22);
+    float b = sin((p2.x + p2.y) * 2.1 - t * 0.24) + cos((p2.x - p2.y) * 2.3 + t * 0.19);
+    float r1 = clamp(1.0 - abs(a) * 0.62, 0.0, 1.0);
+    float r2 = clamp(1.0 - abs(b) * 0.62, 0.0, 1.0);
+    float f1 = r1 * r1;
+    f1 = f1 * f1 * r1;
+    float f2 = r2 * r2;
+    f2 = f2 * f2 * r2;
+    float web = max(f1, f2 * 0.92) + min(f1, f2) * 0.65;
+    return clamp(web * 1.15, 0.0, 1.0);
   }
 
   // Submerged ocean bed with organic sandy-reef contours & depth absorption
@@ -141,7 +148,7 @@ const FRAGMENT_SHADER_SOURCE = `
     curv += freq * amp * d2s * 0.45;
   }
 
-  // Multi-octave organic rolling ocean swells across broad, medium & capillary bands
+  // Multi-octave calm, slow-moving organic ocean swells & glassy capillary facets
   void addFluidSurfaceWaves(
     vec2 p,
     float t,
@@ -150,30 +157,31 @@ const FRAGMENT_SHADER_SOURCE = `
     inout float curv
   ) {
     #ifdef MOBILE_GPU
-    // Lightweight domain-warped 3-train ocean swells on mobile GPUs
-    vec2 wp = p + vec2(sin(p.y * 1.6 + t * 0.32), cos(p.x * 1.5 - t * 0.28)) * 0.14;
-    addStokesWave(wp, normalize(vec2(0.82, 0.57)), 2.35, 0.62, t, 0.36, slope, height, curv);
-    addStokesWave(wp, normalize(vec2(-0.48, 0.88)), 3.15, 0.52, t, 0.27, slope, height, curv);
-    addStokesWave(wp, normalize(vec2(0.35, -0.94)), 5.5, 0.80, t, 0.115, slope, height, curv);
+    // Slow domain-warped 3-train ocean swells on mobile GPUs
+    vec2 wp = p + vec2(sin(p.y * 1.6 + t * 0.18), cos(p.x * 1.5 - t * 0.16)) * 0.14;
+    addStokesWave(wp, normalize(vec2(0.82, 0.57)), 2.25, 0.34, t, 0.36, slope, height, curv);
+    addStokesWave(wp, normalize(vec2(-0.48, 0.88)), 3.05, 0.28, t, 0.28, slope, height, curv);
+    addStokesWave(wp, normalize(vec2(0.35, -0.94)), 5.4, 0.44, t, 0.125, slope, height, curv);
     #else
-    float wShiftA = valueNoise(p * 1.15 + vec2(t * 0.09, -t * 0.07)) - 0.5;
-    float wShiftB = valueNoise(p * 1.65 + vec2(-t * 0.06, t * 0.11) + vec2(9.2, 4.7)) - 0.5;
-    vec2 wp = p + vec2(wShiftA * 0.30, wShiftB * 0.26);
+    float wShiftA = valueNoise(p * 1.15 + vec2(t * 0.05, -t * 0.04)) - 0.5;
+    float wShiftB = valueNoise(p * 1.65 + vec2(-t * 0.035, t * 0.06) + vec2(9.2, 4.7)) - 0.5;
+    vec2 wp = p + vec2(wShiftA * 0.32, wShiftB * 0.28);
 
-    // 2 broad rolling ocean swells
-    addStokesWave(wp, normalize(vec2(0.82, 0.57)), 2.35, 0.62, t, 0.35, slope, height, curv);
-    addStokesWave(wp, normalize(vec2(-0.48, 0.88)), 3.10, 0.52, t, 0.27, slope, height, curv);
+    // 2 broad slow rolling ocean swells
+    addStokesWave(wp, normalize(vec2(0.82, 0.57)), 2.25, 0.34, t, 0.36, slope, height, curv);
+    addStokesWave(wp, normalize(vec2(-0.48, 0.88)), 2.95, 0.28, t, 0.28, slope, height, curv);
 
-    // 2 medium cross-waves
-    addStokesWave(wp, normalize(vec2(0.32, -0.95)), 5.15, 0.78, t, 0.125, slope, height, curv);
-    addStokesWave(wp, normalize(vec2(-0.88, -0.47)), 7.35, 0.92, t, 0.068, slope, height, curv);
+    // 2 medium cross-waves creating realistic fluid facet grid
+    addStokesWave(wp, normalize(vec2(0.32, -0.95)), 4.95, 0.42, t, 0.135, slope, height, curv);
+    addStokesWave(wp, normalize(vec2(-0.88, -0.47)), 7.25, 0.48, t, 0.075, slope, height, curv);
 
-    // 1 fine capillary wind shimmer
-    addStokesWave(wp, normalize(vec2(0.94, -0.34)), 13.5, 1.25, t, 0.024, slope, height, curv);
+    // 2 crisp slow capillary surface bands for genuine wet glassy water texture
+    addStokesWave(wp, normalize(vec2(0.94, -0.34)), 13.0, 0.65, t, 0.030, slope, height, curv);
+    addStokesWave(wp, normalize(vec2(-0.36, 0.93)), 19.5, -0.72, t, 0.016, slope, height, curv);
     #endif
   }
 
-  // Large rolling Stokes swells driven by page scroll velocity
+  // Calm large rolling Stokes swells driven by page scroll velocity
   void addScrollCurrent(
     vec2 p,
     float t,
@@ -187,13 +195,13 @@ const FRAGMENT_SHADER_SOURCE = `
     if (flowAmp <= 0.001) return;
 
     float dirSign = scrollVel >= 0.0 ? 1.0 : -1.0;
-    float latWarp = sin(p.x * 2.8 + t * 0.55) * 0.36;
+    float latWarp = sin(p.x * 2.8 + t * 0.34) * 0.36;
 
-    float phA = p.y * 5.8 + p.x * 1.4 + latWarp - scrollOffset * 5.2 - t * 2.1 * dirSign;
+    float phA = p.y * 5.6 + p.x * 1.4 + latWarp - scrollOffset * 4.8 - t * 1.35 * dirSign;
     float wA = sin(phA) + 0.22 * sin(2.0 * phA);
     float cA = cos(phA) + 0.44 * cos(2.0 * phA);
 
-    float phB = p.y * 9.2 - p.x * 2.2 - latWarp * 0.75 - scrollOffset * 7.6 + t * 1.5 * dirSign;
+    float phB = p.y * 8.8 - p.x * 2.2 - latWarp * 0.75 - scrollOffset * 7.0 + t * 0.95 * dirSign;
     float wB = sin(phB) + 0.22 * sin(2.0 * phB);
     float cB = cos(phB) + 0.44 * cos(2.0 * phB);
 
@@ -201,7 +209,7 @@ const FRAGMENT_SHADER_SOURCE = `
     float aB = 0.14 * flowAmp;
 
     height += wA * aA + wB * aB;
-    slope  += vec2(1.4, 5.8) * (cA * aA) + vec2(-2.2, 9.2) * (cB * aB);
+    slope  += vec2(1.4, 5.6) * (cA * aA) + vec2(-2.2, 8.8) * (cB * aB);
     curv   += (-wA * aA * 8.0) + (-wB * aB * 12.0);
   }
 
@@ -295,22 +303,22 @@ const FRAGMENT_SHADER_SOURCE = `
 
     vec3 bedColor = submergedPondBed(bedUvG, radialDist, uTime, uTheme);
 
-    // Loop-free refracted organic caustics coupled to wave normals
+    // Loop-free sharp refracted caustic filament web coupled to wave normals
     vec2 causticParallax = vec2(0.0, -uScrollOffset * 0.08);
-    vec2 causticBaseUv = (bedUvG + causticParallax + N.xy * 0.38) * 3.2;
+    vec2 causticBaseUv = (bedUvG + causticParallax + N.xy * 0.48) * 3.05;
 
     #ifdef MOBILE_GPU
     float cM = fastCaustics(causticBaseUv, uTime);
     vec3 causticPower = vec3(cM);
     #else
-    vec2 causticDisp = N.xy * 0.055;
+    vec2 causticDisp = N.xy * 0.078;
     float cR = fastCaustics(causticBaseUv + causticDisp, uTime);
     float cG = fastCaustics(causticBaseUv, uTime);
     float cB = fastCaustics(causticBaseUv - causticDisp, uTime);
     vec3 causticPower = vec3(cR, cG, cB);
     #endif
-    float waveFocus = clamp(1.0 + curv * 0.18, 0.45, 2.35);
-    float causticFade = smoothstep(1.30, 0.06, radialDist);
+    float waveFocus = clamp(1.0 + curv * 0.24, 0.40, 2.55);
+    float causticFade = smoothstep(1.32, 0.04, radialDist);
 
     // Overhead top-center light cone synced with <LightRays /> beam tilt & click pulse
     float depthFromTop = clamp(1.0 - vUv.y, 0.0, 1.0);
@@ -322,10 +330,10 @@ const FRAGMENT_SHADER_SOURCE = `
     float pulseWave = uLightPulse * exp(-px * px);
     float beamEnergy = clamp(topCone * (1.0 + pulseWave * 0.95), 0.0, 1.65);
 
-    vec3 darkCausticTint  = vec3(0.16, 0.72, 0.88);
-    vec3 lightCausticTint = vec3(0.18, 0.82, 0.92);
+    vec3 darkCausticTint  = vec3(0.20, 0.78, 0.92);
+    vec3 lightCausticTint = vec3(0.22, 0.86, 0.96);
     bedColor += mix(darkCausticTint, lightCausticTint, uTheme)
-              * causticPower * waveFocus * causticFade * (0.58 + beamEnergy * 0.92) * mix(0.125, 0.135, uTheme);
+              * causticPower * waveFocus * causticFade * (0.64 + beamEnergy * 1.15) * mix(0.24, 0.22, uTheme);
     bedColor -= vec3(0.08, 0.03, 0.01) * (1.0 - causticPower.g) * causticFade * uTheme * 0.14;
 
     // Physical Fresnel reflection using reflected view ray against sky dome
@@ -385,11 +393,21 @@ const FRAGMENT_SHADER_SOURCE = `
     vec3 lightDir1 = normalize(vec3(-aimTilt.x * 0.85, 0.62, 0.74));
     vec3 lightDir2 = normalize(vec3(aimTilt.x * 0.45, 0.34, 0.92));
 
+    #ifdef MOBILE_GPU
+    vec3 specN = N;
+    #else
+    vec2 microRip = vec2(
+      sin(p.x * 26.0 + p.y * 9.0 + uTime * 0.45),
+      cos(p.y * 28.0 - p.x * 8.0 - uTime * 0.38)
+    ) * 0.022;
+    vec3 specN = normalize(vec3(N.xy + microRip, N.z));
+    #endif
+
     vec3 half1 = normalize(lightDir1 + viewDir);
     vec3 half2 = normalize(lightDir2 + viewDir);
-    float sparkleBreak = 0.62 + 0.38 * sin(p.x * 18.0 + p.y * 14.0 - uTime * 1.8);
-    float tightGlint = pow(max(dot(N, half1), 0.0001), 92.0) * sparkleBreak;
-    float softSheen  = pow(max(dot(N, half2), 0.0001), 26.0);
+    float sparkleBreak = 0.56 + 0.44 * sin(p.x * 19.0 + p.y * 15.0 - uTime * 0.95);
+    float tightGlint = pow(max(dot(specN, half1), 0.0001), 110.0) * sparkleBreak;
+    float softSheen  = pow(max(dot(specN, half2), 0.0001), 28.0);
 
     vec3 darkGlintColor  = vec3(0.66, 0.96, 0.98);
     vec3 lightGlintColor = vec3(1.0, 1.0, 1.0);
@@ -574,7 +592,7 @@ export function PondRippleCanvas({
         const amp = Math.min(0.18, 0.08 + Math.abs(dy) / 550) * themeAmpBoost;
 
         if (gl) {
-          spawnRipple(nx, ny, amp, 0.155, 20.0, 0.38, 0.072);
+          spawnRipple(nx, ny, amp, 0.105, 19.5, 0.30, 0.074);
         } else {
           spawnFallbackRipple(nx * window.innerWidth, ny * window.innerHeight, false);
         }
@@ -602,7 +620,7 @@ export function PondRippleCanvas({
       const themeAmpBoost = themeTargetRef.current > 0.5 ? 1.35 : 1.0;
 
       if (gl) {
-        spawnRipple(nx, ny, 0.14 * velScale * themeAmpBoost, 0.145, 24.0, 0.56, 0.056);
+        spawnRipple(nx, ny, 0.14 * velScale * themeAmpBoost, 0.098, 22.5, 0.42, 0.060);
       } else {
         spawnFallbackRipple(e.clientX, e.clientY, false);
       }
@@ -621,13 +639,13 @@ export function PondRippleCanvas({
 
       if (gl) {
         if (isMobile || e.pointerType === 'touch') {
-          spawnRipple(nx, ny, 0.24 * themeAmpBoost, 0.17, 18.5, 0.30, 0.082);
+          spawnRipple(nx, ny, 0.24 * themeAmpBoost, 0.115, 18.0, 0.24, 0.084);
         } else {
-          // 2-stage liquid swell on desktop: broad ocean wave + trailing harmonic ring
-          spawnRipple(nx, ny, 0.26 * themeAmpBoost, 0.175, 17.5, 0.28, 0.088);
+          // 2-stage slow liquid swell on desktop: broad ocean wave + trailing harmonic ring
+          spawnRipple(nx, ny, 0.26 * themeAmpBoost, 0.118, 17.0, 0.22, 0.090);
           const tid1 = window.setTimeout(() => {
-            spawnRipple(nx, ny, 0.14 * themeAmpBoost, 0.145, 26.0, 0.36, 0.058);
-          }, 160);
+            spawnRipple(nx, ny, 0.14 * themeAmpBoost, 0.098, 25.0, 0.30, 0.060);
+          }, 220);
           timeouts.push(tid1);
         }
       } else {
@@ -718,9 +736,9 @@ export function PondRippleCanvas({
           applyCanvasSize(true);
           window.addEventListener('resize', handleResize);
 
-          // Gentle opening swell if motion is allowed
+          // Gentle slow opening swell if motion is allowed
           if (!staticModeRef.current) {
-            spawnRipple(0.66, 0.46, 0.19, 0.16, 18.0, 0.26, 0.082);
+            spawnRipple(0.66, 0.46, 0.19, 0.105, 17.5, 0.20, 0.084);
           }
 
           let lastAmbientTime = performance.now();
@@ -776,7 +794,7 @@ export function PondRippleCanvas({
                   const rx = 0.18 + Math.random() * 0.64;
                   const ry = 0.18 + Math.random() * 0.64;
                   const themeAmpBoost = themeTargetRef.current > 0.5 ? 1.3 : 1.0;
-                  spawnRipple(rx, ry, 0.18 * themeAmpBoost, 0.16, 18.5, 0.28, 0.080);
+                  spawnRipple(rx, ry, 0.18 * themeAmpBoost, 0.105, 18.0, 0.22, 0.082);
                 }
 
                 // Precompute ripple ages in JS so mediump mobile GLSL stays drift-free
@@ -833,7 +851,7 @@ export function PondRippleCanvas({
               const nx = detail.x / Math.max(window.innerWidth, 1);
               const ny = detail.y / Math.max(window.innerHeight, 1);
               const ampBoost = target > 0.5 ? 1.3 : 1.0;
-              spawnRipple(nx, ny, 0.28 * ampBoost, 0.20, 16.5, 0.24, 0.095);
+              spawnRipple(nx, ny, 0.28 * ampBoost, 0.135, 16.0, 0.20, 0.095);
             }
             if (detail.instant && !isDisposed) {
               const now = performance.now();

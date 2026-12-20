@@ -38,7 +38,7 @@ const QUICK_STATS = [
 
 export function AboutSection() {
   return (
-    <section id="about" className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-10 scroll-mt-24">
+    <section id="about" className="relative pt-14 sm:pt-16 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-10 scroll-mt-24">
       <div className="mx-auto max-w-[1440px]">
         <Reveal>
           <SectionHeader

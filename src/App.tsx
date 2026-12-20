@@ -12,6 +12,7 @@ import { Preloader } from './components/Preloader';
 import { RippleCursor } from './components/RippleCursor';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { HighlightsOverviewSection } from './components/HighlightsOverviewSection';
 import { AboutSection } from './components/AboutSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -184,7 +185,7 @@ export function App() {
         <LightRays
           raysOrigin="top-center"
           raysColor={theme === 'dark' ? '#6ee7e7' : '#e6fbff'}
-          raysSpeed={calmWater || reducedMotion ? 0 : 0.9}
+          raysSpeed={calmWater || reducedMotion ? 0 : 0.62}
           lightSpread={0.62}
           rayLength={2.45}
           rayDensity={1.15}
@@ -218,7 +219,8 @@ export function App() {
 
       {/* Main Content */}
       <main className="relative z-10">
-        <HeroSection
+        <HeroSection />
+        <HighlightsOverviewSection
           onSelectExperience={(id) => setSelectedExperienceId(id)}
           onSelectCertification={(id) => setSelectedCertId(id)}
         />
