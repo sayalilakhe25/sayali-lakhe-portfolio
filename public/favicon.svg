@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#082438" />
+      <stop offset="55%" stop-color="#0f445e" />
+      <stop offset="100%" stop-color="#071c2c" />
+    </linearGradient>
+    <radialGradient id="topSheen" cx="24%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.8" />
+    </linearGradient>
+    <linearGradient id="sGrad" x1="20%" y1="15%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="60%" stop-color="#d7f6ff" />
+      <stop offset="100%" stop-color="#5eead4" />
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#5eead4" />
+      <stop offset="100%" stop-color="#67e8f9" />
+    </linearGradient>
+    <radialGradient id="sparkGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#67e8f9" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Deep sapphire-teal ocean badge -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="2.2" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#topSheen)" />
+
+  <!-- Subtle AI spark ambient halo -->
+  <circle cx="47.5" cy="15.5" r="9" fill="url(#sparkGlow)" />
+
+  <!-- Bold geometric 'S' monogram (pure vector) -->
+  <path
+    d="M41.5 18.5 C38 14, 24.5 13.5, 22 21 C20 27, 26.5 29.2, 32.5 31 C38.5 32.8, 43.5 35.5, 42 41.5 C40 48, 26 48.5, 21.5 43.5"
+    fill="none"
+    stroke="url(#sGrad)"
+    stroke-width="6.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Crisp 4-point AI / engineering spark -->
+  <path
+    d="M47.5 10 L49.1 13.9 L53 15.5 L49.1 17.1 L47.5 21 L45.9 17.1 L42 15.5 L45.9 13.9 Z"
+    fill="#e0f2fe"
+  />
+
+  <!-- Flowing turquoise ocean wave crest -->
+  <path
+    d="M12 53 Q 22 48, 32 52.5 T 52 51"
+    fill="none"
+    stroke="url(#waveGrad)"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+</svg>
