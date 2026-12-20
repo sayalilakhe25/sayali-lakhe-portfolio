@@ -11,32 +11,32 @@ export function HeroSection() {
       <div className="my-auto mx-auto w-full max-w-[1440px]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-12 items-center">
           {/* LEFT COLUMN: Identity, Introduction & Primary Actions (Right side intentionally open for ocean scene) */}
-          <div className="lg:col-span-6 flex flex-col items-start">
+          <div className="lg:col-span-7 flex flex-col items-start">
             {/* Name & Title */}
-            <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] xl:text-[5.5rem] 2xl:text-[6rem] font-bold tracking-tight leading-[0.98] text-[var(--text-primary)]">
+            <h1 className="font-display text-5xl sm:text-7xl lg:text-[5.25rem] xl:text-[6.25rem] 2xl:text-[7rem] font-bold tracking-tight leading-[0.96] text-[var(--text-primary)]">
               {PROFILE.name}
             </h1>
-            <p className="mt-3 font-display text-lg sm:text-xl xl:text-[1.4rem] font-medium leading-snug text-[var(--accent-water)]">
+            <p className="mt-4 font-display text-xl sm:text-2xl xl:text-[1.65rem] font-medium leading-snug text-[var(--accent-water)]">
               {PROFILE.title}
             </p>
 
             {/* Concise Introduction */}
-            <p className="mt-4 max-w-lg text-base sm:text-[17px] leading-relaxed text-[var(--text-secondary)] [text-wrap:balance]">
+            <p className="mt-5 max-w-xl text-base sm:text-lg xl:text-[19px] leading-relaxed text-[var(--text-secondary)] [text-wrap:balance]">
               {PROFILE.intro}
             </p>
 
             {/* Verified Highlight Strip */}
-            <div className="mt-6 grid grid-cols-2 gap-3.5 w-full max-w-xl">
+            <div className="mt-7 grid grid-cols-2 gap-4 w-full max-w-2xl">
               {HERO_METRICS.map((item) => (
                 <div
                   key={item.label}
-                  className="hero-metric-card rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--bg-surface-hover)]"
+                  className="hero-metric-card rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--bg-surface-hover)]"
                   title={item.detail}
                 >
-                  <span className="block font-mono-tech text-sm font-medium text-[var(--text-primary)]">
+                  <span className="block font-mono-tech text-[15px] sm:text-base font-medium text-[var(--text-primary)]">
                     {item.label}
                   </span>
-                  <span className="block text-xs text-[var(--text-muted)]">
+                  <span className="mt-0.5 block text-xs sm:text-[13px] text-[var(--text-muted)]">
                     {item.detail}
                   </span>
                 </div>
@@ -44,7 +44,7 @@ export function HeroSection() {
             </div>
 
             {/* Action Buttons */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <MagneticAnchor
                 href="#projects"
                 data-magnetic-hero="portfolio"
@@ -53,7 +53,7 @@ export function HeroSection() {
                 strength={0.16}
                 hoverScale={1.015}
                 innerClassName="gap-2"
-                className="inline-flex items-center rounded-full bg-[var(--cta-bg)] px-6 py-3.5 font-mono-tech text-xs sm:text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--cta-text)]"
+                className="inline-flex items-center rounded-full bg-[var(--cta-bg)] px-7 py-4 font-mono-tech text-xs sm:text-sm font-medium uppercase tracking-[0.12em] text-[var(--cta-text)]"
               >
                 View Portfolio
                 <ArrowUpRight className="h-4 w-4" />
@@ -67,12 +67,12 @@ export function HeroSection() {
                 strength={0.16}
                 hoverScale={1.015}
                 innerClassName="gap-2"
-                className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-3.5 font-mono-tech text-xs sm:text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--accent-water)]"
+                className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-7 py-4 font-mono-tech text-xs sm:text-sm font-medium uppercase tracking-[0.12em] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--accent-water)]"
               >
                 Contact
               </MagneticAnchor>
 
-              <div className="flex items-center gap-2.5 pl-0.5">
+              <div className="flex items-center gap-3 pl-0.5">
                 <MagneticAnchor
                   href={PROFILE.linkedin}
                   target="_blank"
@@ -86,7 +86,7 @@ export function HeroSection() {
                   hoverScale={1.04}
                   sheenRadius={46}
                   sheenAlpha={0.20}
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
+                  className="inline-flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
                 >
                   <Linkedin className="h-5 w-5" />
                 </MagneticAnchor>
@@ -101,7 +101,7 @@ export function HeroSection() {
                   hoverScale={1.04}
                   sheenRadius={46}
                   sheenAlpha={0.20}
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
+                  className="inline-flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
                 >
                   <Mail className="h-5 w-5" />
                 </MagneticAnchor>
@@ -118,7 +118,7 @@ export function HeroSection() {
                   hoverScale={1.04}
                   sheenRadius={46}
                   sheenAlpha={0.20}
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
+                  className="inline-flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-water)] hover:text-[var(--accent-water)]"
                 >
                   <Github className="h-5 w-5" />
                 </MagneticAnchor>
@@ -127,7 +127,7 @@ export function HeroSection() {
           </div>
 
           {/* RIGHT COLUMN: Open ocean showcase space */}
-          <div className="hidden lg:block lg:col-span-6" aria-hidden="true" />
+          <div className="hidden lg:block lg:col-span-5" aria-hidden="true" />
         </div>
       </div>
 
