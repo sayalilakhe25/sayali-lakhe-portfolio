@@ -206,24 +206,24 @@ export function App() {
       >
         <LightRays
           raysOrigin="top-center"
-          raysColor={theme === 'dark' ? '#d8f9ff' : '#ffffff'}
-          raysSpeed={calmWater || reducedMotion ? 0 : 0.72}
-          lightSpread={0.46}
-          rayLength={2.9}
-          rayDensity={1.75}
-          raySharpness={0.76}
-          glow={theme === 'dark' ? 0.60 : 0.65}
-          haze={0.22}
-          atmosphere={theme === 'dark' ? 0.78 : 0.25}
-          intensity={theme === 'dark' ? 1.38 : 1.2}
-          pulsating={!calmWater && !reducedMotion}
-          fadeDistance={1.15}
-          saturation={theme === 'dark' ? 1.05 : 0.65}
+          raysColor={theme === 'dark' ? '#c8f4ff' : '#ffffff'}
+          raysSpeed={calmWater || reducedMotion ? 0 : 0.35}
+          lightSpread={0.44}
+          rayLength={2.7}
+          rayDensity={1.6}
+          raySharpness={0.68}
+          glow={theme === 'dark' ? 0.24 : 0.3}
+          haze={0.24}
+          atmosphere={theme === 'dark' ? 0.82 : 0.25}
+          intensity={theme === 'dark' ? 0.92 : 0.85}
+          pulsating={false}
+          fadeDistance={1.1}
+          saturation={theme === 'dark' ? 1.0 : 0.65}
           followMouse={!calmWater && !reducedMotion}
-          mouseInfluence={0.14}
+          mouseInfluence={0.1}
           cursorShadow={!calmWater && !reducedMotion}
-          clickPulse={!calmWater && !reducedMotion}
-          opacity={theme === 'dark' ? 0.76 : 0.72}
+          clickPulse={false}
+          opacity={theme === 'dark' ? 0.48 : 0.42}
           maxDevicePixelRatio={1.35}
         />
       </div>
